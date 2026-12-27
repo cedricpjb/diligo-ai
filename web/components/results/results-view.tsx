@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 
+import { hasApi } from "@/lib/api"
 import { summarize } from "@/lib/findings"
 import { buttonVariants } from "@/components/ui/button"
 import { Deal } from "@/components/workspace/deal"
@@ -46,14 +47,22 @@ function EmptyResults() {
     <div className="mx-auto w-full max-w-2xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24">
       <h1 className="text-3xl leading-tight font-bold tracking-tight">No results in this tab yet</h1>
       <p className="mt-3 leading-relaxed text-muted-foreground">
-        Results appear here after you check your own files, and stay until you close the tab. To see how a finished
-        check looks, open the full deal.
+        {hasApi
+          ? "Results appear here after you check your own files, and stay until you close the tab."
+          : "This online copy cannot read your own files, so there is nothing to show here."}{" "}
+        To see how a finished check looks, open the full deal.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
-        <Link href="/new" className={buttonVariants({ className: "h-11 px-5" })}>
-          Check your files
-        </Link>
-        <Link href="/demo/kestrel" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
+        {/* A hosted copy cannot read files, so it leads with what works. */}
+        {hasApi && (
+          <Link href="/new" className={buttonVariants({ className: "h-11 px-5" })}>
+            Check your files
+          </Link>
+        )}
+        <Link
+          href="/demo/kestrel"
+          className={buttonVariants({ variant: hasApi ? "outline" : "default", className: "h-11 px-5" })}
+        >
           Open the full deal
         </Link>
       </div>

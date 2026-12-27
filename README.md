@@ -2,6 +2,8 @@
 
 **Right number, wrong question.**
 
+**[Live demo](https://diligo-ai.vercel.app/demo)**: try to fool it in one minute.
+
 An AI can quote a real figure from a real filing and still mislead you. Diligo.ai checks a financial answer twice: does the
 filing back it, and does it answer what was asked? AI reads the language. Plain, tested code makes every decision.
 
@@ -10,8 +12,7 @@ filing back it, and does it answer what was asked? AI reads the language. Plain,
 <sub>The figures are real, from JPMorgan Chase's Q4 2024 earnings release. The AI answer is made up, and the bank made no
 error. The list of claims an AI would pull from it is scripted. Every decision comes from the real engine.</sub>
 
-**Try it in one minute:** run `cd web && npm ci && npm run dev`, then open <http://localhost:3000/demo> and try to fool it.
-No server and no keys needed.
+To run it yourself: `cd web && npm ci && npm run dev`, then open <http://localhost:3000/demo>. No server and no keys needed.
 
 It checks whole management calls as well. Give it a recording or summary with the finance reports and contract registers,
 and it returns one finding per claim, **YES**, **NO** or **NEEDS REVIEW**, with the exact quotes and the dollar gap behind
@@ -147,9 +148,9 @@ npm ci
 npm run dev -- --port 3000
 ```
 
-Open <http://localhost:3000/new> and try the starter case in [`api/test/fixtures/`](api/test/fixtures): put
-`management-summary.txt` under **What they said**, and `finance-report.txt` and `contract-register.txt` under **The
-proof**.
+Open <http://localhost:3000/new> and try the starter case in [`api/test/fixtures/`](api/test/fixtures): type any deal
+name, put `management-summary.txt` under **What they said**, and `finance-report.txt` and `contract-register.txt` under
+**The proof**, then press **Analyze**.
 
 If you skip `NEXT_PUBLIC_API_URL`, the home page and both demos still work, and the upload page explains that it needs
 the API. That is also how a hosted copy behaves: `web/` builds to static pages, so any Next.js host can serve it.
@@ -160,7 +161,7 @@ sees the keys. Optional settings are in [`api/README.md`](api/README.md).
 ## Tests
 
 ```sh
-cd api && npm test                              # 159 tests
+cd api && npm test                              # 168 tests
 cd web && npm test && npm run lint              # frontend checks
 cd web && npm run typecheck
 node evals/request/run.mjs                      # the 25 question cases

@@ -15,13 +15,10 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 
 const PRIORITY_RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 }
 
-/** The order the Findings list uses, shown above it. Keep in step with sortFindings. */
-export const FINDINGS_SORT_NOTE = "Sorted by decision, then priority or Jev score."
-
 const DECISION_RANK: Record<Decision, number> = { NO: 0, YES: 1, NEEDS_REVIEW: 2 }
 
 /**
- * Decision group first (NO, YES, NEEDS REVIEW, the order the filters use). Inside NO and YES:
+ * Decision group first (NO, YES, NEEDS REVIEW). Inside NO and YES:
  * priority (high to low), then the larger dollar gap. Inside NEEDS REVIEW: Jev probability,
  * highest first, with no score last, since those still wait on a human read of the wording.
  * Each comparison applies one rule to one group, so the order does not depend on input order.
@@ -62,14 +59,6 @@ export function summarize(findings: Finding[]): Summary {
     mockedCount: findings.filter((finding) => finding.mocked).length,
   }
 }
-
-/** True when a finding has nothing to compare against: no proof quote and no proof amount. */
-export function hasNoProof(finding: Finding): boolean {
-  return finding.proof_source === null && finding.proof_usd === null
-}
-
-/** At this many findings the list gets filter chips. */
-export const MANY_FINDINGS = 30
 
 export { knownText } from "./known-text.ts"
 

@@ -252,6 +252,7 @@
   }
   .row:hover,
   .row:focus-visible,
+  .row:has(:focus-visible),
   .row[data-highlighted] {
     background: var(--surface);
   }
@@ -277,7 +278,8 @@
     transition: opacity 130ms ease, transform 180ms ease;
   }
   .row:hover .row-arrow,
-  .row:focus-visible .row-arrow {
+  .row:focus-visible .row-arrow,
+  .row:has(:focus-visible) .row-arrow {
     opacity: 1;
     transform: none;
   }

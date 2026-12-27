@@ -80,6 +80,15 @@ function sortRows(rows: ClaimRow[], sort: SortKey, direction: Direction): ClaimR
     .map(({ row }) => row)
 }
 
+/** What to write where a figure does not exist. Every entry says why, and none of them is a zero. */
+export function missingWords({ finding }: ClaimRow): { claimed: string; shown: string; gap: string } {
+  return {
+    claimed: "Not a dollar claim",
+    shown: finding.proof_source ? "No dollar amount" : "No matching proof found",
+    gap: finding.claimed_usd === null ? "Nothing to subtract" : "Nothing to compare with",
+  }
+}
+
 /** Lower case, without the "$" and "," that people leave out, so "48,200,000" and "$48200000" are the same search. */
 function normalize(text: string): string {
   return text.toLowerCase().replace(/[$,]/g, "").replace(/[\u2212\u2013]/g, "-").replace(/\s+/g, " ").trim()

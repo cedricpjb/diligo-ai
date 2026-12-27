@@ -16,6 +16,8 @@ interface DocumentSheetProps {
   findings: Map<string, Finding>
   selectedId: string | null
   onSelect: (id: string) => void
+  /** Enter on a passage: carry on to the other side of the same claim. */
+  onEnter?: (id: string) => void
   /**
    * Answer review: the figure the answer was checked against, what to call it, and the figure that was asked for.
    * Marks are then plain text, with no verdict colour and nothing to click, because there is only one claim.
@@ -39,6 +41,7 @@ export function DocumentSheet({
   findings,
   selectedId,
   onSelect,
+  onEnter,
   review,
   className,
 }: DocumentSheetProps) {
@@ -108,6 +111,7 @@ export function DocumentSheet({
                 findings={findings}
                 selectedId={selectedId}
                 onSelect={onSelect}
+                onEnter={onEnter}
                 review={review}
               />
             ))}
@@ -122,10 +126,11 @@ interface MarkProps {
   findings: Map<string, Finding>
   selectedId: string | null
   onSelect: (id: string) => void
+  onEnter?: (id: string) => void
   review?: DocumentSheetProps["review"]
 }
 
-function markProps(ids: string[], label: string, { findings, selectedId, onSelect, review }: MarkProps) {
+function markProps(ids: string[], label: string, { findings, selectedId, onSelect, onEnter, review }: MarkProps) {
   if (review) return { "data-finding": ids.join(" ") }
   const selected = selectedId !== null && ids.includes(selectedId)
   const id = selected ? selectedId : ids[0]!
@@ -143,7 +148,8 @@ function markProps(ids: string[], label: string, { findings, selectedId, onSelec
     onKeyDown: (event: React.KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return
       event.preventDefault()
-      choose()
+      if (event.key === "Enter" && onEnter) onEnter(id)
+      else choose()
     },
   }
 }

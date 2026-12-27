@@ -79,7 +79,8 @@ Text must reach 4.5 to 1 against what is behind it. That is why it has its own s
 ## Numbers
 
 - Right-aligned in tables, with one decimal style per column.
-- The dollar gap is the strongest number in a claim. The figures behind it are quieter.
+- The dollar gap is the strongest number in a claim: what the document shows minus what was claimed, with its sign.
+  The figures behind it are quieter.
 - A short amount such as `-$3.5M` may lead, but the exact amount is always on the same screen.
 - A missing figure says so in words. It is never shown as 0.
 - Every figure shows which document it came from.

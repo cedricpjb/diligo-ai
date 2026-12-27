@@ -34,6 +34,39 @@ export function formatUsd(value: string | null | undefined): string | null {
   return cents === null ? null : formatCents(cents)
 }
 
+/**
+ * What the document shows minus what was claimed, in cents. Negative means the claim was too high.
+ * Null unless both amounts exist: the API's own `gap_usd` has no sign.
+ */
+export function signedGapCents(claimed: string | null | undefined, proof: string | null | undefined): number | null {
+  const [from, to] = [toCents(claimed), toCents(proof)]
+  return from === null || to === null ? null : to - from
+}
+
+// Largest first, in cents.
+const UNITS: [size: number, letter: string][] = [[100_000_000_000, "B"], [100_000_000, "M"], [100_000, "K"]]
+
+/**
+ * A short amount with one decimal, "$48.2M". Rounds half away from zero, in whole numbers only.
+ * Under $1,000 it is written in full. Pass `signed` to prefix "+" or "-". Always show the exact amount nearby.
+ */
+export function formatShort(cents: number | null, options: { signed?: boolean } = {}): string | null {
+  if (cents === null) return null
+  const abs = Math.abs(cents)
+  const sign = cents < 0 ? "-" : options.signed && cents > 0 ? "+" : ""
+  for (const [index, [size, letter]] of [...UNITS.entries()].reverse()) {
+    const next = UNITS[index - 1]
+    if (next && abs >= next[0]) continue
+    if (abs < size) break
+    const step = size / 10
+    const tenths = Math.floor(abs / step) + ((abs % step) * 2 >= step ? 1 : 0)
+    // $999,950 rounds up to a thousand thousands, which is written $1.0M.
+    if (next && tenths >= 10_000) return `${sign}$1.0${next[1]}`
+    return `${sign}$${Math.floor(tenths / 10).toLocaleString("en-US")}.${tenths % 10}${letter}`
+  }
+  return formatCents(cents, options)
+}
+
 /** Formats a percent string from the API ("6.00") as "6.00%". The server computes it. */
 export function formatPct(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null

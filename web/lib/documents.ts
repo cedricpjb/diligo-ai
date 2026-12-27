@@ -21,11 +21,12 @@ export interface Part {
   ids: string[]
 }
 
+/** `number` is the line in the file, counted from 1 with blank lines, as an editor shows it. Recordings have none. */
 export type Line =
-  | { kind: "text"; key: string; parts: Part[]; speaker?: string; time?: number }
-  | { kind: "heading"; key: string; parts: Part[] }
+  | { kind: "text"; key: string; number?: number; parts: Part[]; speaker?: string; time?: number }
+  | { kind: "heading"; key: string; number?: number; parts: Part[] }
   /** One table row. The first cell is a label unless `header` rows have none. */
-  | { kind: "row"; key: string; cells: string[]; ids: string[] }
+  | { kind: "row"; key: string; number?: number; cells: string[]; ids: string[] }
   /** Lines left out of a long document. */
   | { kind: "gap"; key: string; count: number }
 
@@ -153,8 +154,13 @@ function splitLines(text: string, ranges: Range[], segments: TranscriptSegment[]
   }
 
   const all: { line: Line; marked: boolean }[] = []
+  let number = 1
+  let counted = 0
   for (const match of text.matchAll(/[^\r\n]+/g)) {
     const raw = match[0]
+    number += text.slice(counted, match.index).match(/\r\n|\r|\n/g)?.length ?? 0
+    counted = match.index + raw.length
+    const numbered = segments.length > 0 ? {} : { number }
     if (!raw.trim()) continue
     const from = match.index
     const to = from + raw.length
@@ -163,11 +169,11 @@ function splitLines(text: string, ranges: Range[], segments: TranscriptSegment[]
     const marked = inside.length > 0
     const cells = csv && !raw.includes('"') ? raw.split(",") : raw.split(raw.includes("\t") ? "\t" : "|")
     if (cells.length > 1 && segments.length === 0) {
-      all.push({ marked, line: { kind: "row", key, cells: cells.map((cell) => cell.trim()), ids: inside.map((range) => range.id) } })
+      all.push({ marked, line: { kind: "row", key, ...numbered, cells: cells.map((cell) => cell.trim()), ids: inside.map((range) => range.id) } })
       continue
     }
     if (HEADING.test(raw.trim()) && !marked) {
-      all.push({ marked, line: { kind: "heading", key, parts: [{ text: raw.trim(), ids: [] }] } })
+      all.push({ marked, line: { kind: "heading", key, ...numbered, parts: [{ text: raw.trim(), ids: [] }] } })
       continue
     }
     const segment = starts.get(from)
@@ -179,6 +185,7 @@ function splitLines(text: string, ranges: Range[], segments: TranscriptSegment[]
       line: {
         kind: "text",
         key,
+        ...numbered,
         parts: splitParts(text, bodyFrom, to, inside),
         ...(bodyFrom > from ? { speaker: label![1] } : {}),
         ...(segment ? { speaker: segment.speaker ?? undefined, time: segment.start } : {}),
@@ -248,6 +255,31 @@ export function findCell(sheet: Sheet | undefined, quote: string, period: string
     return fromRight > header.length ? null : { key: line.key, cell: line.cells.length - fromRight }
   }
   return null
+}
+
+/** Where a passage sits: its document, who said it, and the line or the time when they are known. */
+export interface Place {
+  name: string
+  line: number | null
+  time: number | null
+  speaker: string | null
+}
+
+/** Where a finding was said, or where its proof is. Null when there is no such passage. */
+export function placeOf(finding: Finding, role: DocumentRole, sheets: Sheet[]): Place | null {
+  const source = role === "claim" ? finding.claim_source : finding.proof_source
+  if (!source) return null
+  const sheet = sheets.find((item) => item.role === role && item.name === source.name)
+  const line = sheet?.lines.find((item) =>
+    item.kind === "row" ? item.ids.includes(finding.id) : item.kind !== "gap" && item.parts.some((part) => part.ids.includes(finding.id))
+  )
+  const text = line?.kind === "text" ? line : null
+  return {
+    name: source.name,
+    line: (line && line.kind !== "gap" && line.number) || null,
+    time: text?.time ?? null,
+    speaker: role === "claim" ? text?.speaker ?? finding.claim_source.speaker ?? null : null,
+  }
 }
 
 /** Findings in the order they are said: the order Previous and Next follow. */

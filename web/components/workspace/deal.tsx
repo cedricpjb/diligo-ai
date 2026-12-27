@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { Download } from "lucide-react"
 
+import { readView, writeView } from "@/lib/claim-list"
 import type { DealDocument } from "@/lib/documents"
 import { exportFindingsToExcel } from "@/lib/export"
 import { formatPeriod, knownText, sortFindings, summarize } from "@/lib/findings"
 import type { CheckResponse } from "@/lib/types"
+import { UrlWatcher, useUrlParams } from "@/lib/url-state"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Workspace, type WorkspaceView } from "./workspace"
@@ -23,13 +25,24 @@ interface DealProps {
 
 /** A checked deal, filling the screen: its name, the count of each answer, and the documents side by side. */
 export function Deal({ name, ticker, response, documents, notes = [], mocksExplained }: DealProps) {
-  const [view, setView] = useState<WorkspaceView>("documents")
+  const [params, setParams] = useUrlParams()
+  const view: WorkspaceView = params.get("view") === "list" ? "list" : "documents"
+  // Rows arrive one after another when the reader opens the list, not when a link loads it.
+  const [switched, setSwitched] = useState(false)
   const [exported, setExported] = useState<"idle" | "working" | "done" | "failed">("idle")
   const summary = summarize(response.findings)
   const meta = [knownText(response.company), formatPeriod(knownText(response.period)), ticker].filter(
     // "Kestrel Cold Storage" already says "Kestrel Cold Storage, Inc."
     (value) => value && !value.toLowerCase().startsWith(name.toLowerCase())
   )
+
+  function setView(next: WorkspaceView) {
+    if (next === view) return
+    if (next === "list") params.set("view", "list")
+    else params.delete("view")
+    setSwitched(true)
+    setParams(params, { push: true })
+  }
 
   async function exportToExcel() {
     setExported("working")
@@ -48,6 +61,9 @@ export function Deal({ name, ticker, response, documents, notes = [], mocksExpla
         view === "documents" && "lg:h-[calc(100dvh-5.5rem)] lg:min-h-[36rem] lg:flex-none lg:pb-5"
       )}
     >
+      <Suspense>
+        <UrlWatcher />
+      </Suspense>
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="text-2xl leading-tight font-bold tracking-tight [overflow-wrap:anywhere]">{name}</h1>
@@ -90,6 +106,9 @@ export function Deal({ name, ticker, response, documents, notes = [], mocksExpla
         documents={documents}
         view={view}
         onViewChange={setView}
+        listView={readView(params)}
+        onListViewChange={(next) => setParams(writeView(next, params))}
+        rowsArrive={switched}
         mocksExplained={mocksExplained}
         className={view === "documents" ? "flex-1" : undefined}
       />

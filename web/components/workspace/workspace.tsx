@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 
+import { buildRows, DEFAULT_VIEW, type ListView } from "@/lib/claim-list"
 import { buildSheets, readingOrder, type DealDocument } from "@/lib/documents"
 import { sortFindings, type ReviewState } from "@/lib/findings"
 import type { CheckResponse, Finding } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { FindingsTable } from "@/components/results/findings-table"
+import { ClaimList } from "@/components/results/claim-list"
 import { DocumentSheet } from "./document-sheet"
 import { FindingPanel } from "./finding-panel"
 import { Threads } from "./threads"
@@ -19,15 +20,29 @@ interface WorkspaceProps {
   view?: WorkspaceView
   /** The list sends the analyst back to the documents when a finding is chosen. */
   onViewChange?: (view: WorkspaceView) => void
+  listView?: ListView
+  onListViewChange?: (view: ListView) => void
+  rowsArrive?: boolean
   /** Set when the page itself explains which steps were stand-ins, so findings carry no badge. */
   mocksExplained?: boolean
   className?: string
 }
 
-export function Workspace({ response, documents, view = "documents", onViewChange, mocksExplained = false, className }: WorkspaceProps) {
+export function Workspace({
+  response,
+  documents,
+  view = "documents",
+  onViewChange,
+  listView = DEFAULT_VIEW,
+  onListViewChange = () => {},
+  rowsArrive = false,
+  mocksExplained = false,
+  className,
+}: WorkspaceProps) {
   const sorted = useMemo(() => sortFindings(response.findings), [response.findings])
   const byId = useMemo(() => new Map<string, Finding>(sorted.map((finding) => [finding.id, finding])), [sorted])
   const sheets = useMemo(() => buildSheets(response, documents), [response, documents])
+  const rows = useMemo(() => buildRows(sorted, sheets), [sorted, sheets])
   const order = useMemo(() => readingOrder(sheets), [sheets])
   const claimSheets = useMemo(() => sheets.filter((sheet) => sheet.role === "claim"), [sheets])
   const proofSheets = useMemo(() => sheets.filter((sheet) => sheet.role === "proof"), [sheets])
@@ -52,6 +67,15 @@ export function Workspace({ response, documents, view = "documents", onViewChang
     const at = selectedId === null ? -1 : order.indexOf(selectedId)
     select(order[(at + by + order.length) % order.length]!)
   }
+
+  // Opening a claim from the list lands on its words in the document, so the keyboard carries on from there.
+  const deskRef = useRef<HTMLDivElement>(null)
+  const landRef = useRef(false)
+  useEffect(() => {
+    if (view !== "documents" || !landRef.current || selectedId === null) return
+    landRef.current = false
+    deskRef.current?.querySelector<HTMLElement>(`[data-finding~="${CSS.escape(selectedId)}"]`)?.focus({ preventScroll: true })
+  }, [view, selectedId])
 
   const stepRef = useRef(step)
   useEffect(() => {
@@ -80,12 +104,16 @@ export function Workspace({ response, documents, view = "documents", onViewChang
 
   if (view === "list") {
     return (
-      <FindingsTable
-        findings={sorted}
+      <ClaimList
+        rows={rows}
+        view={listView}
+        onViewChange={onListViewChange}
+        arrive={rowsArrive}
         reviews={reviews}
         showMocked={showMocked}
         onOpen={(id) => {
           select(id)
+          landRef.current = true
           onViewChange?.("documents")
         }}
       />
@@ -96,6 +124,7 @@ export function Workspace({ response, documents, view = "documents", onViewChang
 
   return (
     <div
+      ref={deskRef}
       className={cn(
         "relative grid min-h-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_19rem_minmax(0,1fr)] xl:gap-14",
         className

@@ -13,9 +13,12 @@ const STYLE: Record<Decision, { icon: LucideIcon; classes: string }> = {
 /** Status colours appear only on findings, and always next to a text label and an icon. */
 export function DecisionBadge({
   decision,
+  compact = false,
   className,
 }: {
   decision: Decision
+  /** On phones, "NEEDS REVIEW" becomes "REVIEW". The word and the icon always stay. */
+  compact?: boolean
   className?: string
 }) {
   const { icon: Icon, classes } = STYLE[decision]
@@ -28,7 +31,13 @@ export function DecisionBadge({
       )}
     >
       <Icon className="size-3.5" aria-hidden />
-      {DECISION_LABEL[decision]}
+      {compact && decision === "NEEDS_REVIEW" ? (
+        <span>
+          <span className="max-lg:sr-only">NEEDS </span>REVIEW
+        </span>
+      ) : (
+        DECISION_LABEL[decision]
+      )}
     </span>
   )
 }

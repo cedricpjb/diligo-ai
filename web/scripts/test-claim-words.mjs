@@ -30,6 +30,15 @@ assert.match(claimWords(finding({ explanation: "The register marks A, B as unsig
 assert.deepEqual(claimWords(finding({ decision: "NEEDS_REVIEW", explanation: "Something new", next_action: "Look." })), {
   lead: "A person has to decide this", what: "Something new.", next: "Look.",
 })
+// Reasons with the claim's own words in them. These must match how api/src/check.ts writes them.
+for (const part of ['The claim is about "', "which is not the same as the whole line", "can mean only part of", "which was read as", "a part of revenue cannot be larger than all of it"]) {
+  assert.ok(engine.includes(part), `the engine no longer says: ${part}`)
+}
+const review = (explanation) => claimWords(finding({ decision: "NEEDS_REVIEW", explanation }))
+assert.match(review('The claim is about "Deferred revenue", which is not the same as the whole line, and the proof has no figure for exactly that, so it needs review.').what, /“Deferred revenue”/)
+assert.match(review('The claim says "sales", which can mean only part of revenue, so a different figure does not settle it.').next, /“sales” covers/)
+assert.match(claimWords(finding({ decision: "YES", claimed_usd: "1.00", proof_usd: "1.00", explanation: 'The proof amount matches the claim at its stated precision. The claim says "top line", which was read as revenue.' })).what, /Diligo read “top line” as revenue\.$/)
+
 // An amount that needs review is never described as a match or a contradiction.
 assert.equal(claimWords(finding({ decision: "NEEDS_REVIEW", claimed_usd: "1.00", proof_usd: "2.00", explanation: "Jev found no support in the proof" })).lead, "The passage does not settle it")
 // Every claim says something in all three places.

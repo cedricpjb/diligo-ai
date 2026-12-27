@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import type { Figure } from './filing.js';
 import { decimal, roundTo } from './money.js';
-import { mentionsCompany, type Basis } from './stated.js';
+import { mentionsCompany, sourceMentions, type Basis } from './stated.js';
 import type { Decision, Finding, SourceText } from './types.js';
 
 const text = z.string().trim().min(1).max(128);
@@ -77,7 +77,7 @@ export function fitOf(claim: ClaimFacts, fact: RequestedFact): { fit: Fit; issue
 /** The proof's figures for a requested fact: right company, firmwide, dollars, clear unit. */
 function requestedFigures(fact: RequestedFact, figures: Figure[]): Figure[] {
   return figures.filter(figure => figure.key === fact.metric && figure.period === fact.period && figure.money !== null
-    && figure.firmwide && figure.currency === 'USD' && !figure.unitUnclear && mentionsCompany(`${figure.source.name}\n${figure.source.text}`, fact.issuer)
+    && figure.firmwide && figure.currency === 'USD' && !figure.unitUnclear && sourceMentions(figure.source, fact.issuer)
     && (!fact.basis || figure.basis === fact.basis));
 }
 function suggestionFor(fact: RequestedFact, figures: Figure[]): Review['facts'][number]['suggestion'] {
@@ -105,7 +105,7 @@ export function reviewAnswer(request: ReviewRequest, claims: ClaimFacts[], figur
       ambiguousRequest = true; reasons.add('REQUEST_BASIS_NEEDED');
       if (status === 'answered') status = 'unclear';
     }
-    if (!proofs.some(proof => mentionsCompany(`${proof.name}\n${proof.text}`, fact.issuer))) {
+    if (!proofs.some(proof => sourceMentions(proof, fact.issuer))) {
       reasons.add('ISSUER_NOT_IN_PROOF');
       if (status === 'answered') status = 'unclear';
     }

@@ -21,7 +21,7 @@ Diligo.ai lets AI read the language and leaves the numbers, quotes and contract 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Claims<br/>text, PDF, audio"] --> B["Transcribe audio<br/>ElevenLabs"]
     B --> C["Extract claims<br/>Claude"]
     C --> D{"Quote found word<br/>for word in source?"}

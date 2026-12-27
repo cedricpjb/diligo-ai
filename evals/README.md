@@ -1,4 +1,7 @@
-# Accuracy test
+# Accuracy tests
+
+Two separate suites. This one scores single claims. [The second](#does-it-answer-the-question) scores whole drafts
+against a question. Their numbers should never be added together.
 
 45 labelled cases for the decision engine, compared with a plain number lookup.
 
@@ -21,18 +24,10 @@ the obvious quick script, and shows which cases are actually hard.
 
 | | Right | Sent to a person | Wrong NO | Wrong YES |
 | --- | --- | --- | --- | --- |
-| Diligo | 34 | 6 | 1 | 4 |
+| Diligo | 39 | 6 | 0 | 0 |
 | Number lookup | 24 | 0 | 3 | 18 |
 
 ## What it gets wrong
-
-**Four wrong YES and one wrong NO**, all in "Company and basis":
-
-- **GAAP and non-GAAP.** The engine knows "reported" and "managed", but not that GAAP and non-GAAP mean the same split. It
-  accepts whichever row equals the number.
-- **The company.** It never checks whose figure it is.
-- **Unlabelled proof.** A "reported" claim is backed by a figure whose basis the document never states.
-- **"Reported" as a verb.** "JPMorgan Chase reported net revenue of..." is read as a claim about the reported basis.
 
 **Six NEEDS_REVIEW** where an analyst could have answered:
 
@@ -43,9 +38,33 @@ the obvious quick script, and shows which cases are actually hard.
 
 ## What it does not tell you
 
-- The cases are short and written by someone who had read the engine's code. Real filings are messier. That is how the
-  first 40 cases missed the five failures above.
+- The cases are short and written by someone who had read the engine's code. Real filings are messier. The
+  first 40 cases missed five failures that later probing found: GAAP and non-GAAP wording, another company's name, proof
+  that never states its basis, and "reported" used as a verb. They are the "Company and basis" cases, and are now fixed.
 - Claude's extraction and Jev's scores are not tested here. Both need keys and a labelled set of real transcripts.
 - The first 40 labels were written before the first run. The last five were added after probing found the failures. No label
   has been changed since it was written. Add a case when you find a miss, even if
   the score goes down.
+
+## Does it answer the question?
+
+[`request/cases.json`](request/cases.json) holds 25 drafts, each with a question, a proof excerpt and the expected support,
+fit, action and reasons. `api/test` checks every one of them too.
+
+```sh
+node evals/request/run.mjs
+```
+
+| | Right action | False approvals | Good drafts passed |
+| --- | --- | --- | --- |
+| With the question | 25 of 25 | 0 of 20 | 5 of 5 |
+| Source check only | 14 of 25 | 11 of 20 | 5 of 5 |
+| Always ask a person | 12 of 25 | 0 of 20 | 0 of 5 |
+
+- **False approvals** are drafts that passed and should not have, out of the drafts that should not pass.
+- **Good drafts passed** keeps that honest. Always asking a person never approves a bad draft, or a good one.
+
+Read these as rule checks, not as accuracy. The drafts were built to separate the rules, nearly all from one table, by the
+same author as the code, so 25 of 25 is the least it should score. The 11 false approvals do not mean a source check fails
+that often in practice. Nothing here measures how often a real model makes these mistakes: that needs saved model answers,
+several companies, and labels from someone else.

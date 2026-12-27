@@ -1,16 +1,9 @@
 {
   "cases": 45,
   "engine": {
-    "correct": 34,
-    "falseYes": [
-      "basis-gaap-on-managed",
-      "basis-non-gaap-on-reported",
-      "company-not-in-proof",
-      "basis-unlabelled-proof"
-    ],
-    "falseNo": [
-      "basis-reported-as-verb"
-    ],
+    "correct": 39,
+    "falseYes": [],
+    "falseNo": [],
     "sentToReview": [
       "unit-note-at-top",
       "percent-growth",
@@ -109,7 +102,7 @@
     {
       "name": "Company and basis",
       "cases": 5,
-      "correct": 0,
+      "correct": 5,
       "lookupCorrect": 1
     }
   ],
@@ -398,35 +391,35 @@
       "id": "basis-gaap-on-managed",
       "category": "Company and basis",
       "expected": "NO",
-      "actual": "YES",
+      "actual": "NO",
       "lookup": "YES"
     },
     {
       "id": "basis-non-gaap-on-reported",
       "category": "Company and basis",
       "expected": "NO",
-      "actual": "YES",
+      "actual": "NO",
       "lookup": "YES"
     },
     {
       "id": "company-not-in-proof",
       "category": "Company and basis",
       "expected": "NEEDS_REVIEW",
-      "actual": "YES",
+      "actual": "NEEDS_REVIEW",
       "lookup": "YES"
     },
     {
       "id": "basis-unlabelled-proof",
       "category": "Company and basis",
       "expected": "NEEDS_REVIEW",
-      "actual": "YES",
+      "actual": "NEEDS_REVIEW",
       "lookup": "YES"
     },
     {
       "id": "basis-reported-as-verb",
       "category": "Company and basis",
       "expected": "YES",
-      "actual": "NO",
+      "actual": "YES",
       "lookup": "YES"
     }
   ]

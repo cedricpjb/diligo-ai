@@ -4,6 +4,7 @@ import { AMOUNT_PATTERN, containsMoney, currencyOf, OTHER_CURRENCY, parseMoney, 
 export { currencyOf, type Currency } from './money.js';
 import { extractClaims, isMetric, periodsInOrder, stripPeriods, quarterInYearOf } from './extract.js';
 import { completeAssertion } from './quality.js';
+import { statedBasis } from './stated.js';
 import type { Claim, Money, SourceText } from './types.js';
 
 // A percentage in 1e-4 percent units (15.7% is 157000) with the precision it was written at.
@@ -264,11 +265,12 @@ export function legacyFigures(source: SourceText, found: Claim[] = extractClaims
     // marker anywhere is USD. A scaled amount with no marker ("Revenue was 100 million") could be any currency.
     const currency: Currency = resolved === 'unknown' && !hasScaledAmount(claim.quote) ? 'USD' : resolved;
     const before = claim.source.text.slice(lineStart, claim.offset);
+    const labelled = claim.source.text.slice(lineStart, claim.offset + claim.quote.length);
     out.push({ key: claim.metric, money: claim.money, percent: null, period: claim.period, quote: claim.quote, source,
       currency, section: section.name, firmwide: section.firmwide,
       unitUnclear: claim.scale !== undefined && claim.scale !== 1n && OTHER_UNIT.test(before) && !PER_SHARE.test(before),
       // A basis word right before the match ("Reported revenue of $50.2 billion") or inside it labels the inline figure.
-      basis: basisOf(claim.source.text.slice(Math.max(lineStart, claim.offset - 14), claim.offset + claim.quote.length)) });
+      basis: statedBasis(labelled, claim.offset - lineStart - 14) });
   }
   return out;
 }
@@ -291,12 +293,15 @@ export function withoutSections(key: string, all: Figure[]): string {
   return result.replace(/\s+/g, ' ').trim();
 }
 // Segment sections a claim names (by abbreviation or full name); otherwise only firmwide figures apply.
-export function scopeFigures(all: Figure[], quote: string): Figure[] {
-  const named = [...new Set(all.filter(f => f.section && !f.firmwide).map(f => f.section!))].filter(name => {
+export function namedSections(all: Figure[], quote: string): string[] {
+  return [...new Set(all.filter(f => f.section && !f.firmwide).map(f => f.section!))].filter(name => {
     const abbreviation = /\(([A-Z0-9]{2,8})\)\s*$/.exec(name)?.[1];
     const plain = name.replace(/\s*\([A-Z0-9]{2,8}\)\s*$/, '').trim().toLowerCase();
     return (abbreviation !== undefined && new RegExp(`\\b${abbreviation}\\b`).test(quote)) || (plain.length >= 6 && quote.toLowerCase().includes(plain));
   });
+}
+export function scopeFigures(all: Figure[], quote: string): Figure[] {
+  const named = namedSections(all, quote);
   return named.length ? all.filter(f => f.section !== null && named.includes(f.section)) : all.filter(f => f.firmwide);
 }
 function proseFigures(line: string, sectionPeriod: string | null, sec: Section, source: SourceText, out: Draft[]): void {
@@ -330,7 +335,7 @@ function proseFigures(line: string, sectionPeriod: string | null, sec: Section, 
     const period = own.length === 1 ? own[0]! : linePeriods.length === 1 ? linePeriods[0]! : linePeriods.length === 0 ? quarterInYearOf(line, sectionPeriod) ?? sectionPeriod
       : before[before.length - 1] ?? null;
     if (!period || period === 'AMBIGUOUS') return;
-    out.push({ key, money: hit.money, percent: hit.percent, period, quote: line, source, currency: 'unknown', explicit, unitUnclear: false, basis: basisOf(between.slice(-24)),
+    out.push({ key, money: hit.money, percent: hit.percent, period, quote: line, source, currency: 'unknown', explicit, unitUnclear: false, basis: statedBasis(between, between.length - 24),
       section: sec.name, firmwide: sec.firmwide, sec });
   });
 }

@@ -56,13 +56,14 @@ export function createApp(deps: { jev?: Jev; transcriber?: Transcriber; threshol
       let form: FormData;
       try { form = await new Request('http://localhost/api/check', { method: 'POST', headers: { 'Content-Type': type }, body: new Uint8Array(body) }).formData(); }
       catch { throw new BadInput('Invalid multipart/form-data.'); }
-      const { claims, proofs, ticker } = await parseUploads(form, transcriber, async file => {
+      const { claims, proofs, ticker, request } = await parseUploads(form, transcriber, async file => {
         const id = await audioStore.save(file);
         if (id !== null) savedAudio.push(id);
         return id;
       });
-      const result = await checkClaims(claims, proofs, jev, { ticker, thresholds: deps.thresholds, claude: deps.claude });
-      if (!result.findings.length) throw new BadInput('No verifiable claims were found.');
+      const result = await checkClaims(claims, proofs, jev, { ticker, request, thresholds: deps.thresholds, claude: deps.claude });
+      // With a question, "nothing could be checked" is an answer the reviewer needs, not an error.
+      if (!result.findings.length && !request) throw new BadInput('No verifiable claims were found.');
       json(res, 200, result);
     } catch (error) {
       for (const id of savedAudio) audioStore.remove(id);

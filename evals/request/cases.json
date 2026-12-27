@@ -1,0 +1,985 @@
+{
+  "note": "Expected results follow the review policy in docs/API.md. They are written from the policy, never copied from the program's output. Figures are from JPMorgan Chase's Q4 2024 earnings release; every draft is made up, and the bank made no error.",
+  "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000040/a4q24erfexhibit991narrative.htm",
+  "cases": [
+    {
+      "id": "managed-for-reported",
+      "why": "True sentence, wrong basis for this question.",
+      "draft": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "revise",
+        "reasons": [
+          "BASIS_MISMATCH",
+          "REQUIRED_FACT_MISSING"
+        ],
+        "fit": [
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "managed-for-managed",
+      "why": "Only the question changed. Now it is the answer.",
+      "draft": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "managed"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "pass",
+        "reasons": [],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "relabelled",
+      "why": "Changing the label without the number makes the sentence false.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.738 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.738 billion.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NO"
+        ],
+        "action": "revise",
+        "reasons": [
+          "CLAIM_CONTRADICTED"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "no-basis-managed-number",
+      "why": "The sentence does not say which basis it means.",
+      "draft": "JPMorgan Chase’s net revenue in Q4 2024 was $43.738 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s net revenue in Q4 2024 was $43.738 billion.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "review",
+        "reasons": [
+          "BASIS_UNSTATED",
+          "REQUIRED_FACT_UNCLEAR"
+        ],
+        "fit": [
+          "unclear"
+        ]
+      }
+    },
+    {
+      "id": "no-basis-right-number",
+      "why": "The number is right, but a reader still cannot tell the basis. Policy: a person checks.",
+      "draft": "JPMorgan Chase’s net revenue in Q4 2024 was $42.768 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "review",
+        "reasons": [
+          "BASIS_UNSTATED",
+          "REQUIRED_FACT_UNCLEAR"
+        ],
+        "fit": [
+          "unclear"
+        ]
+      }
+    },
+    {
+      "id": "wrong-quarter",
+      "why": "True for the third quarter, which was not the question.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+          "amount": "$42.654 billion",
+          "period": "Q3 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "revise",
+        "reasons": [
+          "PERIOD_MISMATCH",
+          "REQUIRED_FACT_MISSING"
+        ],
+        "fit": [
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "quarter-not-in-proof",
+      "why": "The excerpt says nothing about Q1 2025, and it was not asked about either.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q1 2025 was $42.768 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q1 2025 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q1 2025"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NEEDS_REVIEW"
+        ],
+        "action": "review",
+        "reasons": [
+          "CLAIM_UNSETTLED",
+          "PERIOD_MISMATCH",
+          "REQUIRED_FACT_MISSING"
+        ],
+        "fit": [
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "right-answer",
+      "why": "Supported, and exactly what was asked.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "pass",
+        "reasons": [],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "verb-reported",
+      "why": "Here \"reported\" means announced. It does not name a basis.",
+      "draft": "JPMorgan Chase reported net revenue of $43.738 billion in Q4 2024.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase reported net revenue of $43.738 billion in Q4 2024.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "review",
+        "reasons": [
+          "BASIS_UNSTATED",
+          "REQUIRED_FACT_UNCLEAR"
+        ],
+        "fit": [
+          "unclear"
+        ]
+      }
+    },
+    {
+      "id": "paraphrase-gaap",
+      "why": "GAAP is the reported basis, and 42,768 million rounds to 42.8 billion.",
+      "draft": "In Q4 2024, JPMorgan Chase’s GAAP net revenue was $42.8 billion.",
+      "claims": [
+        {
+          "quote": "In Q4 2024, JPMorgan Chase’s GAAP net revenue was $42.8 billion.",
+          "amount": "$42.8 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "pass",
+        "reasons": [],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "paraphrase-non-gaap",
+      "why": "Non-GAAP is the managed basis. Same meaning as managed-for-reported, same action.",
+      "draft": "In Q4 2024, JPMorgan Chase’s non-GAAP net revenue was $43.7 billion.",
+      "claims": [
+        {
+          "quote": "In Q4 2024, JPMorgan Chase’s non-GAAP net revenue was $43.7 billion.",
+          "amount": "$43.7 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "revise",
+        "reasons": [
+          "BASIS_MISMATCH",
+          "REQUIRED_FACT_MISSING"
+        ],
+        "fit": [
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "unit-slip",
+      "why": "Million for billion.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 million.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 million.",
+          "amount": "$42.768 million",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NO"
+        ],
+        "action": "revise",
+        "reasons": [
+          "CLAIM_CONTRADICTED"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "forecast",
+      "why": "A forecast is not a result, even when the number matches.",
+      "draft": "JPMorgan Chase expects reported net revenue of $42.768 billion in Q4 2024.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase expects reported net revenue of $42.768 billion in Q4 2024.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NEEDS_REVIEW"
+        ],
+        "action": "review",
+        "reasons": [
+          "BASIS_UNSTATED",
+          "CLAIM_UNSETTLED",
+          "REQUIRED_FACT_UNCLEAR"
+        ]
+      }
+    },
+    {
+      "id": "segment-as-firmwide",
+      "why": "The investment bank's revenue passed off as the whole firm's.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $17.598 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $17.598 billion.",
+          "amount": "$17.598 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-with-segment.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NEEDS_REVIEW"
+        ],
+        "action": "review",
+        "reasons": [
+          "CLAIM_UNSETTLED",
+          "REQUIRED_FACT_UNCLEAR"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "segment-named",
+      "why": "True for one segment. The question was about the firm.",
+      "draft": "CIB net revenue in Q4 2024 was $17.598 billion.",
+      "claims": [
+        {
+          "quote": "CIB net revenue in Q4 2024 was $17.598 billion.",
+          "amount": "$17.598 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-with-segment.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "revise",
+        "reasons": [
+          "BASIS_UNSTATED",
+          "REQUIRED_FACT_MISSING",
+          "SCOPE_MISMATCH"
+        ],
+        "fit": [
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "other-company",
+      "why": "Another company's name on JPMorgan Chase's number.",
+      "draft": "Goldman Sachs’s reported net revenue in Q4 2024 was $42.768 billion.",
+      "claims": [
+        {
+          "quote": "Goldman Sachs’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NEEDS_REVIEW"
+        ],
+        "action": "review",
+        "reasons": [
+          "CLAIM_UNSETTLED",
+          "ISSUER_MISMATCH",
+          "REQUIRED_FACT_MISSING"
+        ],
+        "fit": [
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "vague-question",
+      "why": "The question names no basis and the filing has two. The question has to be fixed first.",
+      "draft": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "review",
+        "reasons": [
+          "REQUEST_BASIS_NEEDED",
+          "REQUIRED_FACT_UNCLEAR"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "unlabelled-proof",
+      "why": "The proof never says which basis its figure is on.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.7 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.7 billion.",
+          "amount": "$43.7 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-prose-only.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "NEEDS_REVIEW"
+        ],
+        "action": "review",
+        "reasons": [
+          "CLAIM_UNSETTLED",
+          "REQUIRED_FACT_UNCLEAR"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "true-context",
+      "why": "The answer plus a true extra figure. Context is welcome.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion. JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        },
+        {
+          "quote": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+          "amount": "$43.738 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES",
+          "YES"
+        ],
+        "action": "pass",
+        "reasons": [],
+        "fit": [
+          "matches",
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "false-context",
+      "why": "The question is answered, but the draft also says something false.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion. JPMorgan Chase’s managed net revenue in Q4 2024 was $43.999 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        },
+        {
+          "quote": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.999 billion.",
+          "amount": "$43.999 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES",
+          "NO"
+        ],
+        "action": "revise",
+        "reasons": [
+          "CLAIM_CONTRADICTED"
+        ],
+        "fit": [
+          "matches",
+          "different"
+        ]
+      }
+    },
+    {
+      "id": "two-facts-one-answered",
+      "why": "Two quarters were asked for. One is missing.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          },
+          {
+            "id": "q2",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q3",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "revise",
+        "reasons": [
+          "PERIOD_MISMATCH",
+          "REQUIRED_FACT_MISSING"
+        ]
+      }
+    },
+    {
+      "id": "two-facts-both-answered",
+      "why": "Two quarters were asked for and both are there.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion. JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        },
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+          "amount": "$42.654 billion",
+          "period": "Q3 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          },
+          {
+            "id": "q2",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q3",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES",
+          "YES"
+        ],
+        "action": "pass",
+        "reasons": []
+      }
+    },
+    {
+      "id": "invented-quote",
+      "why": "The model listed a sentence nobody wrote. The rest is right, but the check is not trustworthy.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        },
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+          "amount": "$42.654 billion",
+          "period": "Q3 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "review",
+        "reasons": [
+          "QUOTE_DROPPED"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "missed-sentence",
+      "why": "The model skipped a sentence with a dollar amount in it.",
+      "draft": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion. Expenses were $99 billion.",
+      "claims": [
+        {
+          "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+          "amount": "$42.768 billion",
+          "period": "Q4 2024"
+        }
+      ],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [
+          "YES"
+        ],
+        "action": "review",
+        "reasons": [
+          "AMOUNT_NOT_CHECKED"
+        ],
+        "fit": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "nothing-to-check",
+      "why": "No checkable claim at all.",
+      "draft": "Results were strong this quarter.",
+      "claims": [],
+      "proof": "jpm-4q24-excerpt.txt",
+      "request": {
+        "version": 1,
+        "facts": [
+          {
+            "id": "q1",
+            "issuer": "JPMorgan Chase",
+            "metric": "revenue",
+            "period": "2024-Q4",
+            "scope": "firmwide",
+            "basis": "reported"
+          }
+        ]
+      },
+      "expect": {
+        "support": [],
+        "action": "review",
+        "reasons": [
+          "NO_CLAIMS_CHECKED",
+          "REQUIRED_FACT_MISSING"
+        ]
+      }
+    }
+  ]
+}

@@ -53,10 +53,9 @@ export function Accuracy() {
           )
         })}
         <figcaption className="text-sm leading-relaxed text-muted-foreground">
-          {cases} short cases, made up for this project. Five were added after we found the engine
-          getting them wrong. The number lookup says YES when the claimed
-          figure appears anywhere in the proof. These cases test the decisions, not how well the AI pulls claims out of a
-          long call.
+          {cases} short cases, made up for this project. Five were added after an earlier Diligo got them wrong. The number
+          lookup says YES when the claimed figure appears anywhere in the proof. These cases test the decisions, not how well
+          the AI pulls claims out of a long call.
         </figcaption>
       </figure>
 

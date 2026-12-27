@@ -75,13 +75,15 @@ function connect(
   origin: DOMRect
 ) {
   if (!path) return
-  if (!sheet || !mark || !anchor) {
+  // On a phone one part shows at a time. A hidden passage has no boxes, and there is nothing to tie together.
+  const boxes = mark ? [...mark.getClientRects()] : []
+  if (!sheet || !mark || !anchor || boxes.length === 0) {
     path.setAttribute("d", "")
     return
   }
   const paper = sheet.getBoundingClientRect()
   // A quote that wraps is tied at the line that ends nearest the finding, so the thread crosses the least text.
-  const rect = [...mark.getClientRects()].reduce((best, next) => (side === "right" ? next.right > best.right : next.left < best.left) ? next : best)
+  const rect = boxes.reduce((best, next) => (side === "right" ? next.right > best.right : next.left < best.left) ? next : best)
   // When the passage is scrolled out of sight, the line waits at the edge of the paper.
   // Beside a sentence it runs under the neighbouring words, never through them. A table row is met head on.
   const height = mark.tagName === "SPAN" ? rect.bottom + 1 : rect.top + rect.height / 2

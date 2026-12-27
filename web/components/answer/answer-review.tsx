@@ -144,25 +144,26 @@ function Experiments({
   return (
     <section aria-label="Try to fool it" className="flex flex-col gap-3">
       <h2 className="text-sm font-semibold">Try to fool it</h2>
-      <div className="flex flex-wrap gap-2">
+      {/* One line that slides on phones, so the verdict below stays on screen. */}
+      <div className="flex gap-2 max-sm:-mx-4 max-sm:-my-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-3 max-sm:[scrollbar-width:none] sm:flex-wrap">
         {EXPERIMENTS.map((item) => (
           <Button
             key={item.id}
             variant="outline"
             aria-pressed={item.id === active}
             onClick={() => onTry(item.id)}
-            className="h-10 px-4"
+            className="h-11 px-4 lg:h-10"
           >
             {item.label}
           </Button>
         ))}
         {onReset && (
-          <Button variant="ghost" onClick={onReset} className="h-10 px-4">
+          <Button variant="ghost" onClick={onReset} className="h-11 px-4">
             Start over
           </Button>
         )}
       </div>
-      <p className="min-h-10 text-sm leading-snug text-muted-foreground" aria-live="polite">
+      <p className="text-sm leading-snug sm:min-h-10 text-muted-foreground" aria-live="polite">
         {note}
       </p>
     </section>
@@ -171,7 +172,7 @@ function Experiments({
 
 function QuestionBar({ question, onChange }: { question: Question; onChange: (change: Partial<Question>) => void }) {
   return (
-    <section aria-label="The question" className="text-xl leading-[2.7] font-semibold tracking-tight text-pretty sm:text-2xl sm:leading-[2.1]">
+    <section aria-label="The question" className="text-xl leading-[2.6] font-semibold tracking-tight text-pretty sm:text-2xl sm:leading-[2.1]">
       What was JPMorgan Chase’s{" "}
       <Choice<Basis>
         label="Accounting basis"
@@ -284,13 +285,13 @@ function VerdictPanel(props: VerdictPanelProps) {
 
       <div ref={actionsRef} className="empty:hidden">
         {canUndo && (
-          <Button variant="outline" onClick={() => act(props.onUndo)} className="h-10 gap-2 self-start px-4">
+          <Button variant="outline" onClick={() => act(props.onUndo)} className="h-11 gap-2 self-start px-4">
             <Undo2 aria-hidden />
             Undo the fix
           </Button>
         )}
         {!canUndo && suggestion && !previewing && (
-          <Button onClick={() => act(() => props.onPreview(true))} className="h-10 self-start px-4">
+          <Button onClick={() => act(() => props.onPreview(true))} className="h-11 self-start px-4">
             Preview a fix
           </Button>
         )}
@@ -301,8 +302,8 @@ function VerdictPanel(props: VerdictPanelProps) {
               <span className="text-base">{suggestion}</span>
             </p>
             <div className="flex gap-2">
-              <Button onClick={() => act(props.onApply)} className="h-10 px-4">Apply</Button>
-              <Button variant="outline" onClick={() => act(() => props.onPreview(false))} className="h-10 px-4">Cancel</Button>
+              <Button onClick={() => act(props.onApply)} className="h-11 px-4">Apply</Button>
+              <Button variant="outline" onClick={() => act(() => props.onPreview(false))} className="h-11 px-4">Cancel</Button>
             </div>
           </div>
         )}

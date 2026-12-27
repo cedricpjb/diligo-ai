@@ -58,6 +58,18 @@ Corners: controls are full pills, menus 28 px, documents and tiles 14 to 16 px.
 Menus use Base UI, so they open on hover, click, tap or Enter, close on Escape and give focus back. Never use the
 browser's own drop-down.
 
+## Phones
+
+Below 1024 px a deal is not a smaller desk. It is three jobs, one at a time:
+
+1. **Check a verdict.** The claim, the verdict and the gap fit on the first screen.
+2. **Read the evidence.** One button opens the proof at the right line, one switch turns to what was said, and "Verdict"
+   or the browser's Back goes back. The orange line is not drawn, because only one side is on screen.
+3. **Share.** One button copies the link to exactly this view.
+
+The claim list keeps three columns: claim, verdict and gap. Touch targets are at least 44 px. Controls sink when touched,
+and hover effects are left out where there is nothing to hover with.
+
 ## Verdict colors
 
 They appear only on verdicts and on the accuracy chart, always with the word and an icon. Never color alone.

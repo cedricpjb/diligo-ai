@@ -1,5 +1,6 @@
 "use client"
 
+import { ArrowLeft } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 
@@ -8,12 +9,16 @@ import { buildSheets, readingOrder, type DealDocument } from "@/lib/documents"
 import { sortFindings, type ReviewState } from "@/lib/findings"
 import type { CheckResponse, Finding } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import { ClaimList } from "@/components/results/claim-list"
 import { DocumentSheet } from "./document-sheet"
 import { FindingPanel } from "./finding-panel"
 import { Threads } from "./threads"
 
 export type WorkspaceView = "documents" | "list"
+
+/** On a phone, the document being read. Null shows the verdict. Wide screens show all three at once. */
+export type ReadingSide = "claim" | "proof" | null
 
 interface WorkspaceProps {
   response: CheckResponse
@@ -24,6 +29,11 @@ interface WorkspaceProps {
   listView?: ListView
   onListViewChange?: (view: ListView) => void
   rowsArrive?: boolean
+  /** The selected claim and the open side, when the page keeps them in its address. Otherwise they are kept here. */
+  claimId?: string | null
+  onClaimChange?: (id: string) => void
+  side?: ReadingSide
+  onSideChange?: (side: ReadingSide) => void
   /** Set when the page itself explains which steps were stand-ins, so findings carry no badge. */
   mocksExplained?: boolean
   className?: string
@@ -37,6 +47,10 @@ export function Workspace({
   listView = DEFAULT_VIEW,
   onListViewChange = () => {},
   rowsArrive = false,
+  claimId,
+  onClaimChange,
+  side: givenSide,
+  onSideChange,
   mocksExplained = false,
   className,
 }: WorkspaceProps) {
@@ -49,7 +63,14 @@ export function Workspace({
   const proofSheets = useMemo(() => sheets.filter((sheet) => sheet.role === "proof"), [sheets])
 
   // Opens on the finding that matters most. Review marks are local to this screen: no storage, no server.
-  const [selectedId, setSelectedId] = useState<string | null>(sorted[0]?.id ?? null)
+  const [ownId, setOwnId] = useState<string | null>(null)
+  const [ownSide, setOwnSide] = useState<ReadingSide>(null)
+  const asked = onClaimChange ? claimId : ownId
+  // A link can name a claim that is not in this deal.
+  const selectedId = asked && byId.has(asked) ? asked : sorted[0]?.id ?? null
+  const side = onSideChange ? givenSide ?? null : ownSide
+  const setSelectedId = onClaimChange ?? setOwnId
+  const setSide = onSideChange ?? setOwnSide
   const [reviews, setReviews] = useState<Record<string, ReviewState | undefined>>({})
   const selected = selectedId === null ? undefined : byId.get(selectedId)
   const selectedRow = rows.find((row) => row.finding.id === selectedId)
@@ -67,11 +88,13 @@ export function Workspace({
   }
 
   /** Selects a claim and puts the keyboard on its words, or on its proof. With no proof, on the panel that says so. */
-  function moveTo(id: string, side: "claim" | "proof") {
+  function moveTo(id: string, toSide: "claim" | "proof") {
     flushSync(() => select(id))
     const desk = deskRef.current
-    const sheet = desk?.querySelectorAll<HTMLElement>("[data-sheet]")[side === "claim" ? 0 : 1]
+    const sheet = desk?.querySelectorAll<HTMLElement>("[data-sheet]")[toSide === "claim" ? 0 : 1]
     const target = sheet?.querySelector<HTMLElement>(`[data-finding~="${CSS.escape(id)}"]`)
+    // On a phone the other side is not on screen until it is chosen.
+    if (target && !target.offsetParent) flushSync(() => setSide(side && toSide))
     ;(target ?? desk?.querySelector<HTMLElement>("[data-panel]"))?.focus({ preventScroll: true })
   }
 
@@ -147,10 +170,34 @@ export function Workspace({
         if (!said?.contains(event.target)) moveTo(selected.id, "claim")
       }}
       className={cn(
-        "relative grid min-h-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_19rem_minmax(0,1fr)] xl:gap-14",
+        "relative grid min-h-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_19rem_minmax(0,1fr)] xl:gap-14",
         className
       )}
     >
+      {side && (
+        <div className="flex items-center justify-between gap-2 lg:hidden">
+          <Button variant="outline" onClick={() => setSide(null)} className="h-11 gap-2 pr-4 pl-3">
+            <ArrowLeft aria-hidden />
+            Verdict
+          </Button>
+          <div role="group" aria-label="Document" className="groove flex gap-0.5 p-1">
+            {(["claim", "proof"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={side === option}
+                onClick={() => setSide(option)}
+                className={cn(
+                  "h-11 rounded-full px-3.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  side === option ? "raised raised-light" : "text-muted-foreground"
+                )}
+              >
+                {option === "claim" ? "They said" : "Proof"}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <DocumentSheet
         title="What they said"
         sheets={claimSheets}
@@ -160,7 +207,8 @@ export function Workspace({
         selectedId={selectedId}
         onSelect={select}
         onEnter={(id) => moveTo(id, "proof")}
-        className="h-[23rem] lg:h-auto"
+        shown={side === "claim"}
+        className={cn("h-[calc(100dvh-10.5rem)] min-h-80 lg:h-auto", side !== "claim" && "max-lg:hidden")}
       />
       <FindingPanel
         row={selectedRow}
@@ -170,6 +218,8 @@ export function Workspace({
         showMocked={showMocked}
         onStep={step}
         onReview={mark}
+        onRead={() => setSide(selected.proof_source ? "proof" : "claim")}
+        className={side ? "max-lg:hidden" : undefined}
       />
       <DocumentSheet
         title="What the documents show"
@@ -179,7 +229,8 @@ export function Workspace({
         findings={byId}
         selectedId={selectedId}
         onSelect={select}
-        className="h-[23rem] lg:h-auto"
+        shown={side === "proof"}
+        className={cn("h-[calc(100dvh-10.5rem)] min-h-80 lg:h-auto", side !== "proof" && "max-lg:hidden")}
       />
       <Threads selectedId={selectedId} documentKey={`${claimName}\n${proofName}`} />
     </div>

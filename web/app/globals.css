@@ -199,12 +199,15 @@
       0 5px 10px -4px rgba(var(--shade), var(--shade-far));
     transition: box-shadow 180ms ease, transform 180ms ease, filter 180ms ease;
   }
-  .raised:hover {
-    box-shadow:
-      inset 0 1px 0 var(--raise-shine),
-      0 0 0 1px var(--raise-rim),
-      0 2px 4px rgba(var(--shade), var(--shade-near)),
-      0 12px 20px -6px rgba(var(--shade), calc(var(--shade-far) * 1.7));
+  /* Only where there is a pointer to hover with: on a touch screen the lift would stay on after the finger leaves. */
+  @media (hover: hover) {
+    .raised:hover {
+      box-shadow:
+        inset 0 1px 0 var(--raise-shine),
+        0 0 0 1px var(--raise-rim),
+        0 2px 4px rgba(var(--shade), var(--shade-near)),
+        0 12px 20px -6px rgba(var(--shade), calc(var(--shade-far) * 1.7));
+    }
   }
   .raised:active,
   .raised[data-popup-open] {
@@ -259,6 +262,10 @@
   .row:focus-visible {
     box-shadow: 0 0 0 2px var(--ring);
   }
+  .row:active {
+    background: var(--surface);
+    transform: translateY(1px);
+  }
   .icon-tile {
     border-radius: 12px;
     background: var(--surface);
@@ -282,6 +289,13 @@
   .row:has(:focus-visible) .row-arrow {
     opacity: 1;
     transform: none;
+  }
+  /* Nothing hovers on a touch screen, so the arrow is simply there. */
+  @media (hover: none) {
+    .row-arrow {
+      opacity: 1;
+      transform: none;
+    }
   }
   .nudge {
     transition: transform 180ms ease;

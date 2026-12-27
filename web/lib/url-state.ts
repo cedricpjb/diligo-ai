@@ -44,13 +44,17 @@ function write(push: boolean) {
   }
 }
 
-/** The page's URL parameters. Pass `push` for a step the Back button should undo. */
-export function useUrlParams(): [URLSearchParams, (next: URLSearchParams, options?: { push?: boolean }) => void] {
+type Change = (params: URLSearchParams) => URLSearchParams | void
+
+/** The page's URL parameters, and a way to change them. Pass `push` for a step the Back button should undo. */
+export function useUrlParams(): [URLSearchParams, (change: Change, options?: { push?: boolean }) => void] {
   const search = useSyncExternalStore(subscribe, read, () => "")
-  return [new URLSearchParams(search), setParams]
+  return [new URLSearchParams(search), changeParams]
 }
 
-function setParams(next: URLSearchParams, { push = false }: { push?: boolean } = {}) {
+function changeParams(change: Change, { push = false }: { push?: boolean } = {}) {
+  const params = new URLSearchParams(read())
+  const next = change(params) ?? params
   // Anything still waiting belongs to the step being left.
   if (push) write(false)
   pending = { path: window.location.pathname, search: next.toString() }

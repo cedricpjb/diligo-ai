@@ -72,7 +72,7 @@ export function AppHeader() {
         <Link
           href="/"
           aria-label="Diligo.ai home"
-          className="mr-2 flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring lg:mr-5"
+          className="mr-2 flex h-11 shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring lg:mr-5"
         >
           <BrandMark />
           <span className="text-lg font-bold tracking-tight">Diligo.ai</span>

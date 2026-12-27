@@ -1,11 +1,12 @@
 "use client"
 
-import { Check, ChevronLeft, ChevronRight, Flag } from "lucide-react"
+import { BookOpenText, Check, ChevronLeft, ChevronRight, Flag } from "lucide-react"
 
 import { missingWords, type ClaimRow } from "@/lib/claim-list"
 import type { Place } from "@/lib/documents"
 import { decidedBy, formatTimestamp, type ReviewState } from "@/lib/findings"
 import { formatCents, formatPct, formatShort, formatUsd } from "@/lib/money"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ClipPlayer } from "@/components/results/clip-player"
 import { DecisionBadge, MockedBadge } from "@/components/results/decision-badge"
@@ -20,10 +21,13 @@ interface FindingPanelProps {
   showMocked: boolean
   onStep: (by: 1 | -1) => void
   onReview: (id: string, state: ReviewState) => void
+  /** Phones: open the documents, which wide screens already show on both sides. */
+  onRead: () => void
+  className?: string
 }
 
 /** What sits between the two documents: the verdict, the gap, the two sides of it, and what to do next. */
-export function FindingPanel({ row, position, total, review, showMocked, onStep, onReview }: FindingPanelProps) {
+export function FindingPanel({ row, position, total, review, showMocked, onStep, onReview, onRead, className }: FindingPanelProps) {
   const { finding, gapCents } = row
   const words = claimWords(finding)
   return (
@@ -31,7 +35,10 @@ export function FindingPanel({ row, position, total, review, showMocked, onStep,
       aria-label="Selected claim"
       tabIndex={-1}
       data-panel
-      className="flex min-h-0 min-w-0 flex-col rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring lg:-mx-3 lg:overflow-y-auto lg:overscroll-contain lg:px-3"
+      className={cn(
+        "flex min-h-0 min-w-0 flex-col rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring lg:-mx-3 lg:overflow-y-auto lg:overscroll-contain lg:px-3",
+        className
+      )}
     >
       <div className="flex min-h-10 items-center justify-between gap-2 pb-2">
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
@@ -51,6 +58,11 @@ export function FindingPanel({ row, position, total, review, showMocked, onStep,
 
       <div className="flex flex-col gap-5 lg:pt-2 lg:pb-3">
         <div key={`verdict-${finding.id}`} className="verdict-in flex flex-col items-start">
+          {/* Wide screens show the claim marked in its document, right beside this. */}
+          <blockquote className="mb-4 lg:hidden">
+            <p className="line-clamp-4 text-lg leading-snug font-semibold text-pretty first-letter:uppercase">{finding.claim_source.quote}</p>
+            {row.said?.speaker && <footer className="mt-1 text-sm text-muted-foreground">{row.said.speaker}</footer>}
+          </blockquote>
           <div className="flex flex-wrap gap-2">
             <DecisionBadge decision={finding.decision} />
             {finding.mocked && showMocked && <MockedBadge />}
@@ -73,6 +85,11 @@ export function FindingPanel({ row, position, total, review, showMocked, onStep,
         </div>
 
         <Sides row={row} />
+
+        <Button onClick={onRead} className="h-12 gap-2 px-5 text-base lg:hidden">
+          <BookOpenText aria-hidden />
+          Read it in the documents
+        </Button>
 
         <dl className="flex flex-col gap-3 text-sm leading-relaxed">
           <div>

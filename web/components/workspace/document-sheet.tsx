@@ -23,6 +23,8 @@ interface DocumentSheetProps {
    * Marks are then plain text, with no verdict colour and nothing to click, because there is only one claim.
    */
   review?: { checked: CellTarget | null; checkedLabel: string; asked: CellTarget | null }
+  /** Changes when the sheet comes into view, so it opens at the selected passage. */
+  shown?: boolean
   className?: string
 }
 
@@ -43,6 +45,7 @@ export function DocumentSheet({
   onSelect,
   onEnter,
   review,
+  shown = true,
   className,
 }: DocumentSheetProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -58,7 +61,7 @@ export function DocumentSheet({
     if (rect.top < box.top + 24 || rect.bottom > box.bottom - 24) {
       scroller.scrollTop += rect.top - box.top - (box.height - rect.height) / 2
     }
-  }, [selectedId, sheet?.name])
+  }, [selectedId, sheet?.name, shown])
 
   return (
     <section aria-label={title} className={cn("flex min-h-0 min-w-0 flex-col", className)}>
@@ -73,7 +76,7 @@ export function DocumentSheet({
                 aria-pressed={item === sheet}
                 onClick={() => onActivate(item.name)}
                 className={cn(
-                  "h-7 max-w-full truncate rounded-full px-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "h-11 max-w-full truncate rounded-full px-3.5 lg:h-7 lg:px-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   item === sheet
                     ? "raised raised-light"
                     : "text-muted-foreground transition-colors hover:text-foreground"

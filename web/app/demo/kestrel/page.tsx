@@ -15,6 +15,7 @@ export default function DemoPage() {
       response={DEMO.response}
       documents={DEMO.documents}
       mocksExplained
+      shareable
       notes={[
         <span key="dropped">
           <strong className="font-semibold text-foreground">Caught before it got here:</strong> the claim list also

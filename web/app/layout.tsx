@@ -1,32 +1,15 @@
 import type { Metadata, Viewport } from "next"
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google"
-import { cookies } from "next/headers"
 
 import { AppHeader } from "@/components/shell/app-header"
-import { AppSidebar } from "@/components/shell/app-sidebar"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
-
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-})
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400"],
-})
 
 export const metadata: Metadata = {
   title: {
-    default: "Diligo.ai",
-    template: "%s · Diligo.ai",
+    default: "Diligo.ai: every claim, verified by evidence",
+    template: "%s | Diligo.ai",
   },
   description:
-    "Diligo.ai checks what management said against the proof documents. Every claim. Verified by evidence.",
+    "Diligo.ai reads a management call, finds every claim in it, and checks each one against the company's own documents.",
 }
 
 export const viewport: Viewport = {
@@ -34,31 +17,20 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const cookieStore = await cookies()
-  const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false"
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`dark ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full">
+    <html lang="en" className="dark h-full antialiased">
+      <body className="flex min-h-full flex-col">
         <a
           href="#main"
           className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
-        <TooltipProvider>
-          <SidebarProvider defaultOpen={sidebarOpen}>
-            <AppSidebar />
-            <SidebarInset id="main" tabIndex={-1} className="min-w-0 outline-none">
-              <AppHeader />
-              {children}
-            </SidebarInset>
-          </SidebarProvider>
-        </TooltipProvider>
+        <AppHeader />
+        <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
+          {children}
+        </main>
       </body>
     </html>
   )

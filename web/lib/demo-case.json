@@ -1,0 +1,312 @@
+{
+  "dealName": "Kestrel Cold Storage",
+  "extraction": {
+    "returned": 11,
+    "dropped": 1,
+    "droppedQuotes": [
+      "Adjusted EBITDA was $9.5 million"
+    ]
+  },
+  "documents": [
+    {
+      "name": "management-call.txt",
+      "role": "claim",
+      "text": "FICTIONAL DEAL DOCUMENT\nCompany: Kestrel Cold Storage, Inc.\nManagement call, Q3 2026\n\nElena Marsh, CEO: Thanks for making the time. I will start with the headline, because we are proud of it. Revenue was $48.2 million in Q3 2026. That came from the two warehouses we opened in the spring.\n\nElena Marsh, CEO: The quality of that growth is strong too. Gross margin was 41.5% and operating income was $6.1 million.\n\nDavid Osei, CFO: On the balance sheet, cash was $12.4 million at quarter end and total debt was $31.0 million. We are comfortable with that position.\n\nAnalyst: And how are customers holding up?\n\nElena Marsh, CEO: Very well. Net revenue retention was 118% and customer churn was 2.1%. We believe our customers will stay with us for the long run.\n\nAnalyst: Anything open on the legal side?\n\nDavid Osei, CFO: Nothing to flag. All material contracts are signed.\n\nElena Marsh, CEO: And there is more to come. We expect revenue to reach $55 million next quarter.\n"
+    },
+    {
+      "name": "finance-report.txt",
+      "role": "proof",
+      "text": "FICTIONAL DEAL DOCUMENT\nKestrel Cold Storage, Inc.\nQuarterly finance report\n\nCONSOLIDATED RESULTS\n($ in thousands)\nQ2 2026 | Q3 2026\nRevenue | 43,120 | 44,730\nCost of revenue | 25,355 | 26,167\nGross margin | 41.2% | 41.5%\nOperating income | 5,790 | 6,084\nNet income | 3,915 | 4,102\n\nCONSOLIDATED BALANCE SHEET\n($ in thousands)\nQ2 2026 | Q3 2026\nCash | 11,260 | 9,850\nAccounts receivable | 14,480 | 17,935\nDebt | 31,400 | 30,975\n\nCONSOLIDATED CUSTOMER METRICS\nQ2 2026 | Q3 2026\nNet revenue retention | 111% | 109%\n"
+    },
+    {
+      "name": "contract-register.txt",
+      "role": "proof",
+      "text": "FICTIONAL DEAL DOCUMENT\nKestrel Cold Storage, Inc. Material contract register\nCT-211 signed; CT-212 signed; CT-213 signed; CT-214 unsigned; CT-215 signed as of September 30, 2026.\n"
+    }
+  ],
+  "response": {
+    "company": "Kestrel Cold Storage, Inc.",
+    "period": "2026-Q3",
+    "findings": [
+      {
+        "id": "f-cash",
+        "claim": "cash was $12.4 million at quarter end",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "cash was $12.4 million at quarter end",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NO",
+        "label": "discrepancy",
+        "jev_probability": null,
+        "explanation": "The proof amount differs from the claim after normalizing units and periods.",
+        "proof_source": {
+          "name": "finance-report.txt",
+          "quote": "Cash | 11,260 | 9,850",
+          "url": null
+        },
+        "claimed_usd": "12400000.00",
+        "proof_usd": "9850000.00",
+        "gap_usd": "2550000.00",
+        "gap_pct": "20.56",
+        "priority": "high",
+        "next_action": "Reconcile the reported amount with the proof document.",
+        "mocked": true
+      },
+      {
+        "id": "f-revenue",
+        "claim": "Revenue was $48.2 million in Q3 2026",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "Revenue was $48.2 million in Q3 2026",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NO",
+        "label": "discrepancy",
+        "jev_probability": null,
+        "explanation": "The proof amount differs from the claim after normalizing units and periods.",
+        "proof_source": {
+          "name": "finance-report.txt",
+          "quote": "Revenue | 43,120 | 44,730",
+          "url": null
+        },
+        "claimed_usd": "48200000.00",
+        "proof_usd": "44730000.00",
+        "gap_usd": "3470000.00",
+        "gap_pct": "7.20",
+        "priority": "high",
+        "next_action": "Reconcile the reported amount with the proof document.",
+        "mocked": true
+      },
+      {
+        "id": "f-text-2",
+        "claim": "Net revenue retention was 118%",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "Net revenue retention was 118%",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NO",
+        "label": "discrepancy",
+        "jev_probability": null,
+        "explanation": "The proof states a different percentage for this metric and period.",
+        "proof_source": {
+          "name": "finance-report.txt",
+          "quote": "Net revenue retention | 111% | 109%",
+          "url": null
+        },
+        "claimed_usd": null,
+        "proof_usd": null,
+        "gap_usd": null,
+        "gap_pct": null,
+        "priority": "high",
+        "next_action": "Reconcile the reported percentage with the proof document.",
+        "mocked": true
+      },
+      {
+        "id": "f-contracts",
+        "claim": "All material contracts are signed.",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "All material contracts are signed.",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NO",
+        "label": "discrepancy",
+        "jev_probability": null,
+        "explanation": "The register marks CT-214 as unsigned, contradicting the claim.",
+        "proof_source": {
+          "name": "contract-register.txt",
+          "quote": "CT-211 signed; CT-212 signed; CT-213 signed; CT-214 unsigned; CT-215 signed as of September 30, 2026.",
+          "url": null
+        },
+        "claimed_usd": null,
+        "proof_usd": null,
+        "gap_usd": null,
+        "gap_pct": null,
+        "priority": "high",
+        "next_action": "Obtain the signed contracts or confirm their materiality.",
+        "mocked": true
+      },
+      {
+        "id": "f-text-3",
+        "claim": "customer churn was 2.1%",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "customer churn was 2.1%",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NEEDS_REVIEW",
+        "label": "insufficient",
+        "jev_probability": null,
+        "explanation": "The proof does not address this claim: no passage in it matches the claim, so Jev was not asked. Claim: \"customer churn was 2.1%\"",
+        "proof_source": null,
+        "claimed_usd": null,
+        "proof_usd": null,
+        "gap_usd": null,
+        "gap_pct": null,
+        "priority": "medium",
+        "next_action": "Obtain matching source evidence and review the claim.",
+        "mocked": false
+      },
+      {
+        "id": "f-text-4",
+        "claim": "We believe our customers will stay with us for the long run.",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "We believe our customers will stay with us for the long run.",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NEEDS_REVIEW",
+        "label": "insufficient",
+        "jev_probability": null,
+        "explanation": "Subjective statement, not verifiable from the proof Claim: \"We believe our customers will stay with us for the long run.\"",
+        "proof_source": null,
+        "claimed_usd": null,
+        "proof_usd": null,
+        "gap_usd": null,
+        "gap_pct": null,
+        "priority": "medium",
+        "next_action": "Obtain matching source evidence and review the claim.",
+        "mocked": false
+      },
+      {
+        "id": "f-revenue-2",
+        "claim": "We expect revenue to reach $55 million next quarter.",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "We expect revenue to reach $55 million next quarter.",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "NEEDS_REVIEW",
+        "label": "insufficient",
+        "jev_probability": null,
+        "explanation": "Subjective statement, not verifiable from the proof Claim: \"We expect revenue to reach $55 million next quarter.\"",
+        "proof_source": null,
+        "claimed_usd": "55000000.00",
+        "proof_usd": null,
+        "gap_usd": null,
+        "gap_pct": null,
+        "priority": "medium",
+        "next_action": "Obtain matching source evidence and review the claim.",
+        "mocked": false
+      },
+      {
+        "id": "f-other-money",
+        "claim": "operating income was $6.1 million",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "operating income was $6.1 million",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "YES",
+        "label": "supported",
+        "jev_probability": null,
+        "explanation": "The proof amount matches the claim at its stated precision.",
+        "proof_source": {
+          "name": "finance-report.txt",
+          "quote": "Operating income | 5,790 | 6,084",
+          "url": null
+        },
+        "claimed_usd": "6100000.00",
+        "proof_usd": "6084000.00",
+        "gap_usd": "16000.00",
+        "gap_pct": "0.26",
+        "priority": "low",
+        "next_action": "No action needed for this amount.",
+        "mocked": true
+      },
+      {
+        "id": "f-debt",
+        "claim": "total debt was $31.0 million",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "total debt was $31.0 million",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "YES",
+        "label": "supported",
+        "jev_probability": null,
+        "explanation": "The proof amount matches the claim at its stated precision.",
+        "proof_source": {
+          "name": "finance-report.txt",
+          "quote": "Debt | 31,400 | 30,975",
+          "url": null
+        },
+        "claimed_usd": "31000000.00",
+        "proof_usd": "30975000.00",
+        "gap_usd": "25000.00",
+        "gap_pct": "0.08",
+        "priority": "low",
+        "next_action": "No action needed for this amount.",
+        "mocked": true
+      },
+      {
+        "id": "f-text",
+        "claim": "Gross margin was 41.5%",
+        "claim_source": {
+          "name": "management-call.txt",
+          "quote": "Gross margin was 41.5%",
+          "timestamp_start": null,
+          "timestamp_end": null,
+          "speaker": null
+        },
+        "decision": "YES",
+        "label": "supported",
+        "jev_probability": null,
+        "explanation": "The proof states the same percentage for this metric and period at the claim's precision.",
+        "proof_source": {
+          "name": "finance-report.txt",
+          "quote": "Gross margin | 41.2% | 41.5%",
+          "url": null
+        },
+        "claimed_usd": null,
+        "proof_usd": null,
+        "gap_usd": null,
+        "gap_pct": null,
+        "priority": "low",
+        "next_action": "No action needed for this percentage.",
+        "mocked": true
+      }
+    ],
+    "sources": [
+      {
+        "name": "management-call.txt",
+        "type": "upload",
+        "date": null,
+        "url": null
+      },
+      {
+        "name": "finance-report.txt",
+        "type": "upload",
+        "date": null,
+        "url": null
+      },
+      {
+        "name": "contract-register.txt",
+        "type": "upload",
+        "date": null,
+        "url": null
+      }
+    ],
+    "transcript": null
+  }
+}

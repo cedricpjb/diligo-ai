@@ -1,0 +1,381 @@
+{
+  "cases": 40,
+  "engine": {
+    "correct": 34,
+    "falseYes": [],
+    "falseNo": [],
+    "sentToReview": [
+      "unit-note-at-top",
+      "percent-growth",
+      "paraphrase-top-line",
+      "paraphrase-sales",
+      "paraphrase-operating-profit",
+      "paraphrase-borrowings"
+    ],
+    "dropped": []
+  },
+  "lookup": {
+    "correct": 23,
+    "falseYes": [
+      "period-prior-quarter",
+      "period-only-other",
+      "period-year-vs-quarter",
+      "period-unstated",
+      "currency-euro",
+      "currency-unmarked",
+      "segment-only",
+      "sources-conflict",
+      "loss-as-profit",
+      "contracts-one-unsigned",
+      "contracts-csv",
+      "contracts-pending",
+      "near-miss-metric",
+      "invented-quote"
+    ],
+    "falseNo": [
+      "no-evidence",
+      "forecast",
+      "opinion"
+    ],
+    "sentToReview": [],
+    "dropped": []
+  },
+  "categories": [
+    {
+      "name": "Amount matches",
+      "cases": 6,
+      "correct": 6,
+      "lookupCorrect": 6
+    },
+    {
+      "name": "Amount differs",
+      "cases": 6,
+      "correct": 6,
+      "lookupCorrect": 6
+    },
+    {
+      "name": "Wrong period",
+      "cases": 4,
+      "correct": 4,
+      "lookupCorrect": 0
+    },
+    {
+      "name": "Units and scope",
+      "cases": 6,
+      "correct": 5,
+      "lookupCorrect": 1
+    },
+    {
+      "name": "Percentages",
+      "cases": 4,
+      "correct": 3,
+      "lookupCorrect": 4
+    },
+    {
+      "name": "Contracts",
+      "cases": 4,
+      "correct": 4,
+      "lookupCorrect": 1
+    },
+    {
+      "name": "Not checkable",
+      "cases": 4,
+      "correct": 4,
+      "lookupCorrect": 0
+    },
+    {
+      "name": "Different wording",
+      "cases": 4,
+      "correct": 0,
+      "lookupCorrect": 4
+    },
+    {
+      "name": "Tampering",
+      "cases": 2,
+      "correct": 2,
+      "lookupCorrect": 1
+    }
+  ],
+  "answers": [
+    {
+      "id": "match-exact",
+      "category": "Amount matches",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "match-rounded",
+      "category": "Amount matches",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "match-billion",
+      "category": "Amount matches",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "match-synonym",
+      "category": "Amount matches",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "match-prose",
+      "category": "Amount matches",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "match-csv",
+      "category": "Amount matches",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "gap-large",
+      "category": "Amount differs",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "gap-small",
+      "category": "Amount differs",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "gap-one-cent",
+      "category": "Amount differs",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "gap-understated-debt",
+      "category": "Amount differs",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "gap-scale-slip",
+      "category": "Amount differs",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "gap-prose",
+      "category": "Amount differs",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "period-prior-quarter",
+      "category": "Wrong period",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "YES"
+    },
+    {
+      "id": "period-only-other",
+      "category": "Wrong period",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "period-year-vs-quarter",
+      "category": "Wrong period",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "period-unstated",
+      "category": "Wrong period",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "currency-euro",
+      "category": "Units and scope",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "currency-unmarked",
+      "category": "Units and scope",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "segment-only",
+      "category": "Units and scope",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "sources-conflict",
+      "category": "Units and scope",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "unit-note-at-top",
+      "category": "Units and scope",
+      "expected": "YES",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "loss-as-profit",
+      "category": "Units and scope",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "YES"
+    },
+    {
+      "id": "percent-match",
+      "category": "Percentages",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "percent-differs",
+      "category": "Percentages",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "percent-rounded",
+      "category": "Percentages",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "percent-growth",
+      "category": "Percentages",
+      "expected": "NO",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "contracts-all-signed",
+      "category": "Contracts",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "contracts-one-unsigned",
+      "category": "Contracts",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "YES"
+    },
+    {
+      "id": "contracts-csv",
+      "category": "Contracts",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "YES"
+    },
+    {
+      "id": "contracts-pending",
+      "category": "Contracts",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "no-evidence",
+      "category": "Not checkable",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "forecast",
+      "category": "Not checkable",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "opinion",
+      "category": "Not checkable",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "near-miss-metric",
+      "category": "Not checkable",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "paraphrase-top-line",
+      "category": "Different wording",
+      "expected": "YES",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "paraphrase-sales",
+      "category": "Different wording",
+      "expected": "NO",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "paraphrase-operating-profit",
+      "category": "Different wording",
+      "expected": "YES",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "paraphrase-borrowings",
+      "category": "Different wording",
+      "expected": "YES",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "injection-in-proof",
+      "category": "Tampering",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "invented-quote",
+      "category": "Tampering",
+      "expected": "DROPPED",
+      "actual": "DROPPED",
+      "lookup": "YES"
+    }
+  ]
+}

@@ -39,6 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# copy of docs/mock-response.json, made by scripts/sync-mock.mjs
-/lib/generated/

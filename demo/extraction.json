@@ -1,0 +1,16 @@
+{
+  "note": "Scripted stand-in for the model's claim extraction, so the demo needs no API key. The last claim is invented on purpose: its quote is not in the call, and the engine must drop it.",
+  "claims": [
+    { "type": "money", "quote": "Revenue was $48.2 million in Q3 2026", "amount": "48.2", "unit": "million", "period": "Q3 2026" },
+    { "type": "text", "quote": "Gross margin was 41.5%" },
+    { "type": "money", "quote": "operating income was $6.1 million", "amount": "6.1", "unit": "million", "period": "" },
+    { "type": "money", "quote": "cash was $12.4 million at quarter end", "amount": "12.4", "unit": "million", "period": "" },
+    { "type": "money", "quote": "total debt was $31.0 million", "amount": "31.0", "unit": "million", "period": "" },
+    { "type": "text", "quote": "Net revenue retention was 118%" },
+    { "type": "text", "quote": "customer churn was 2.1%" },
+    { "type": "text", "quote": "We believe our customers will stay with us for the long run." },
+    { "type": "contract", "quote": "All material contracts are signed." },
+    { "type": "money", "quote": "We expect revenue to reach $55 million next quarter.", "amount": "55", "unit": "million", "period": "" },
+    { "type": "money", "quote": "Adjusted EBITDA was $9.5 million", "amount": "9.5", "unit": "million", "period": "Q3 2026" }
+  ]
+}

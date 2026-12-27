@@ -24,7 +24,6 @@ import { cn } from "@/lib/utils"
 import { FormCard } from "./form-card"
 
 interface FileDropzoneProps {
-  step: string
   title: string
   description: string
   rules: ZoneRules
@@ -46,7 +45,6 @@ const KIND_ICON: Record<FileKind, typeof FileText> = {
 }
 
 export function FileDropzone({
-  step,
   title,
   description,
   rules,
@@ -72,7 +70,7 @@ export function FileDropzone({
   }
 
   return (
-    <FormCard titleId={headingId} step={step} title={title} description={description}>
+    <FormCard titleId={headingId} title={title} description={description}>
       <div
         onDragEnter={(event) => {
           event.preventDefault()
@@ -97,12 +95,12 @@ export function FileDropzone({
           handleFiles(event.dataTransfer.files)
         }}
         className={cn(
-          "group relative rounded-xl border border-dashed transition-[border-color,background-color] duration-150",
+          "sheet group relative rounded-[3px] transition-shadow duration-150",
           dragging
-            ? "border-brand bg-brand/[0.06]"
+            ? "shadow-[0_0_0_3px_var(--brand)]"
             : error
-              ? "border-destructive/60 bg-destructive/[0.04]"
-              : "border-white/15 bg-white/[0.015] hover:border-white/25 hover:bg-white/[0.03]",
+              ? "shadow-[0_0_0_2px_var(--destructive)]"
+              : "hover:shadow-[0_0_0_2px_color-mix(in_srgb,var(--brand)_50%,transparent)]",
           disabled && "pointer-events-none opacity-60"
         )}
       >
@@ -111,19 +109,19 @@ export function FileDropzone({
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
           aria-describedby={`${hintId}${error ? ` ${errorId}` : ""}`}
-          className="flex w-full flex-col items-center gap-3 rounded-xl px-6 py-8 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring sm:py-10"
+          className="flex w-full flex-col items-center gap-3 rounded-[3px] px-6 py-10 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring sm:py-16"
         >
           <span
             aria-hidden
             className={cn(
-              "grid size-11 place-items-center rounded-full border border-border bg-surface-raised text-muted-foreground transition-[color,transform] duration-150",
-              dragging ? "-translate-y-0.5 text-brand" : "group-hover:text-foreground"
+              "text-ink-soft transition-[color,transform] duration-150",
+              dragging ? "-translate-y-0.5 text-ink" : "group-hover:text-ink"
             )}
           >
-            <Upload className="size-5" />
+            <Upload className="size-6" />
           </span>
           <span className="text-sm">
-            <span className="font-semibold text-foreground">
+            <span className="font-semibold text-ink">
               {dragging ? (
                 "Drop to add the files"
               ) : (
@@ -134,8 +132,8 @@ export function FileDropzone({
               )}
             </span>
           </span>
-          <span id={hintId} className="text-xs text-muted-foreground">
-            {rules.typesLabel} · up to {formatBytes(MAX_FILE_BYTES)} each
+          <span id={hintId} className="text-[13px] text-ink-soft">
+            {rules.typesLabel}, up to {formatBytes(MAX_FILE_BYTES)} each
           </span>
         </button>
         <input
@@ -210,8 +208,8 @@ export function FileDropzone({
                     {item.file.name}
                   </p>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    {ext} · {formatBytes(item.file.size)}
-                    {item.kind === "audio" && " · will be transcribed"}
+                    {ext}, {formatBytes(item.file.size)}
+                    {item.kind === "audio" && ", will be transcribed"}
                   </p>
                 </div>
                 <button

@@ -1,5 +1,5 @@
 import { toCents } from "./money.ts"
-import type { Decision, Finding, Priority, Source } from "./types.ts"
+import type { Decision, Finding, Priority } from "./types.ts"
 
 export const DECISION_LABEL: Record<Decision, string> = {
   YES: "YES",
@@ -46,64 +46,20 @@ export function sortFindings(findings: Finding[]): Finding[] {
     .map((entry) => entry.finding)
 }
 
-export interface LargestGap {
-  finding: Finding
-  /** The signed gap in integer cents, as the API sent it. */
-  cents: number
-}
-
 export interface Summary {
   yes: number
   no: number
   needsReview: number
-  /**
-   * The single finding with the biggest dollar gap by size. Gaps of different line items
-   * are never added together. Null when no finding has a dollar amount.
-   */
-  largestGap: LargestGap | null
-  /** How many findings carry a dollar gap. */
-  gapCount: number
-  /** Dollar claims that have no proof amount yet, so no gap could be computed. */
-  needsProofCount: number
   mockedCount: number
 }
 
 export function summarize(findings: Finding[]): Summary {
-  let yes = 0
-  let no = 0
-  let needsReview = 0
-  let largestGap: LargestGap | null = null
-  let gapCount = 0
-  let needsProofCount = 0
-  let mockedCount = 0
-
-  for (const finding of findings) {
-    if (finding.decision === "YES") yes++
-    else if (finding.decision === "NO") no++
-    else needsReview++
-
-    const gap = toCents(finding.gap_usd)
-    if (gap !== null) {
-      gapCount++
-      // Strictly larger wins, so a tie keeps the earlier finding.
-      if (largestGap === null || Math.abs(gap) > Math.abs(largestGap.cents)) {
-        largestGap = { finding, cents: gap }
-      }
-    }
-    else if (toCents(finding.claimed_usd) !== null && toCents(finding.proof_usd) === null) {
-      needsProofCount++
-    }
-    if (finding.mocked) mockedCount++
-  }
-
+  const count = (decision: Decision) => findings.filter((finding) => finding.decision === decision).length
   return {
-    yes,
-    no,
-    needsReview,
-    largestGap,
-    gapCount,
-    needsProofCount,
-    mockedCount,
+    yes: count("YES"),
+    no: count("NO"),
+    needsReview: count("NEEDS_REVIEW"),
+    mockedCount: findings.filter((finding) => finding.mocked).length,
   }
 }
 
@@ -112,32 +68,31 @@ export function hasNoProof(finding: Finding): boolean {
   return finding.proof_source === null && finding.proof_usd === null
 }
 
-/** At this many findings the list gets filter chips and the review count leads. */
+/** At this many findings the list gets filter chips. */
 export const MANY_FINDINGS = 30
 
 export { knownText } from "./known-text.ts"
 
-export interface SourceUsage {
-  source: Source
-  asClaim: number
-  asProof: number
+/** The engine repeats both quotes after some explanations. They are already on screen, so they are left off here. */
+export function plainExplanation(finding: Finding): string {
+  const text = finding.explanation.split(/ Claim: "/)[0]!.trim()
+  return text && !/[.!?]$/.test(text) ? `${text}.` : text
 }
 
-export function sourceUsage(sources: Source[], findings: Finding[]): SourceUsage[] {
-  return sources.map((source) => ({
-    source,
-    asClaim: findings.filter((f) => f.claim_source.name === source.name).length,
-    asProof: findings.filter((f) => f.proof_source?.name === source.name).length,
-  }))
+/** Who made the call, in words an analyst can repeat. Follows the decision rules in docs/API.md. */
+export function decidedBy(finding: Finding): string {
+  if (finding.decision === "NEEDS_REVIEW") return "Nobody yet. Without clear evidence, Diligo does not guess."
+  if (finding.gap_usd !== null) return "Code, which compared the two amounts to the cent."
+  if (finding.decision === "NO") return "Code, from a direct contradiction. The AI alone can never say NO."
+  const score = formatProbability(finding.jev_probability)
+  return score
+    ? `Jev, a model that scored how well the passage supports the wording: ${score}. YES needs 80%.`
+    : "Code, which found the same figure for the same period."
 }
 
-/**
- * A short name for a claim, for tight places: "Revenue was $1,250,000.00." becomes "Revenue".
- * It only ever shortens the claim's own words, and falls back to the whole claim.
- */
-export function claimName(claim: string): string {
-  const match = /^(.{2,40}?)\s+(?:was|were|is|are)\s/i.exec(claim.trim())
-  return match ? match[1] : claim.trim()
+/** The engine's "2026-Q3" as people write it, "Q3 2026". Anything else is left alone. */
+export function formatPeriod(period: string | null): string | null {
+  return period?.replace(/^(\d{4})-(Q[1-4])$/, "$2 $1").replace(/^FY(\d{4})$/, "FY $1") ?? null
 }
 
 /** Seconds into the audio as m:ss.t, e.g. 4.2 becomes "0:04.2". */
@@ -146,13 +101,6 @@ export function formatTimestamp(seconds: number): string {
   const minutes = Math.floor(tenths / 600)
   const rest = (tenths % 600) / 10
   return `${minutes}:${rest.toFixed(1).padStart(4, "0")}`
-}
-
-export function formatTimeRange(start: number | null, end: number | null): string | null {
-  if (start === null) return null
-  return end === null || end === start
-    ? formatTimestamp(start)
-    : `${formatTimestamp(start)} – ${formatTimestamp(end)}`
 }
 
 /** Milliseconds as m:ss, rounded outward (start down, end up) so the range covers the quote. */

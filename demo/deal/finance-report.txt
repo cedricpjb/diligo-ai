@@ -1,0 +1,23 @@
+FICTIONAL DEAL DOCUMENT
+Kestrel Cold Storage, Inc.
+Quarterly finance report
+
+CONSOLIDATED RESULTS
+($ in thousands)
+Q2 2026 | Q3 2026
+Revenue | 43,120 | 44,730
+Cost of revenue | 25,355 | 26,167
+Gross margin | 41.2% | 41.5%
+Operating income | 5,790 | 6,084
+Net income | 3,915 | 4,102
+
+CONSOLIDATED BALANCE SHEET
+($ in thousands)
+Q2 2026 | Q3 2026
+Cash | 11,260 | 9,850
+Accounts receivable | 14,480 | 17,935
+Debt | 31,400 | 30,975
+
+CONSOLIDATED CUSTOMER METRICS
+Q2 2026 | Q3 2026
+Net revenue retention | 111% | 109%

@@ -6,14 +6,16 @@
 // (storage full or blocked), the memory copy still serves Results, and the old stored
 // investigation is removed, so a reload shows "No results yet" and never a stale one.
 
+import type { DealDocument } from "./documents"
 import type { CheckResponse } from "./types"
 
 export interface StoredInvestigation {
   dealName: string
   ticker: string | null
   createdAt: string
-  sample: boolean
   response: CheckResponse
+  /** Text of the uploads the browser could read, for the document sheets. */
+  documents?: DealDocument[]
 }
 
 export const INVESTIGATION_KEY = "diligo:last-investigation"
@@ -46,12 +48,21 @@ export function readStoredRaw(): string | null {
   }
 }
 
-export function saveInvestigation(investigation: StoredInvestigation): LatestInvestigation {
-  let persisted = false
+function store(investigation: StoredInvestigation): boolean {
   try {
     sessionStorage.setItem(INVESTIGATION_KEY, JSON.stringify(investigation))
-    persisted = true
+    return true
   } catch {
+    return false
+  }
+}
+
+export function saveInvestigation(investigation: StoredInvestigation): LatestInvestigation {
+  // Large documents can fill the storage. The findings matter more, so they are tried again without them:
+  // after a reload the sheets then show the quoted passages only.
+  const persisted =
+    store(investigation) || (investigation.documents !== undefined && store({ ...investigation, documents: undefined }))
+  if (!persisted) {
     try {
       sessionStorage.removeItem(INVESTIGATION_KEY)
     } catch {

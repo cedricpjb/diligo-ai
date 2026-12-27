@@ -27,6 +27,7 @@ import { DecisionBadge, MockedBadge } from "./decision-badge"
 interface FindingsTableProps {
   findings: Finding[]
   reviews: Record<string, ReviewState | undefined>
+  showMocked: boolean
   onOpen: (id: string) => void
 }
 
@@ -41,8 +42,9 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "NEEDS_REVIEW", label: "Needs review" },
 ]
 
-export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableProps) {
+export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: FindingsTableProps) {
   const [filter, setFilter] = useState<Filter>("all")
+  const showJev = all.some((finding) => finding.jev_probability !== null)
   const showFilters = all.length >= MANY_FINDINGS
   const active = showFilters ? filter : "all"
   const findings = active === "all" ? all : all.filter((f) => f.decision === active)
@@ -56,7 +58,7 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
           Findings
         </h2>
         <p className="text-sm text-muted-foreground">
-          {FINDINGS_SORT_NOTE} Select a finding to see the evidence.
+          {FINDINGS_SORT_NOTE} Select a finding to open it in the documents.
         </p>
       </div>
 
@@ -83,7 +85,7 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
       )}
 
       {/* Wide screens (with the sidebar open, 1280px and up): a table. */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-card xl:block">
+      <div className="hidden overflow-hidden border-t xl:block">
         <Table>
           <caption className="sr-only">
             Findings sorted by decision, then priority or Jev score. Select a row to open its evidence.
@@ -95,7 +97,9 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
               <TableHead className="h-11 text-right">Claimed</TableHead>
               <TableHead className="h-11 text-right">Proof</TableHead>
               <TableHead className="h-11 text-right">Gap</TableHead>
-              <TableHead className="h-11 pr-5 text-right">Jev probability</TableHead>
+              <TableHead className="h-11 pr-5 text-right">
+                {showJev ? "Jev probability" : <span className="sr-only">Evidence</span>}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -123,13 +127,13 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
                       aria-label={`Open evidence: ${finding.claim}`}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm leading-snug font-semibold text-foreground">
+                        <span className="block text-sm leading-snug font-semibold text-foreground first-letter:uppercase">
                           {finding.claim}
                         </span>
                         <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                           <span>{PRIORITY_LABEL[finding.priority]} priority</span>
                           <ReviewChip state={reviews[finding.id]} />
-                          {finding.mocked && <MockedBadge />}
+                          {finding.mocked && showMocked && <MockedBadge />}
                         </span>
                       </span>
                     </button>
@@ -155,7 +159,7 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
                   </TableCell>
                   <TableCell className="py-0 pr-5 text-right tabular-nums">
                     <span className="inline-flex items-center justify-end gap-2">
-                      {jev ? <span className="text-foreground">{jev}</span> : <Amount value={null} />}
+                      {showJev && (jev ? <span className="text-foreground">{jev}</span> : <Amount value={null} />)}
                       <ChevronRight
                         className="size-4 text-muted-foreground"
                         aria-hidden
@@ -180,11 +184,11 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
               <button
                 type="button"
                 onClick={() => onOpen(finding.id)}
-                className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-card transition-colors duration-150 outline-none hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors duration-150 outline-none hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex flex-wrap items-center gap-2">
                   <DecisionBadge decision={finding.decision} />
-                  {finding.mocked && <MockedBadge />}
+                  {finding.mocked && showMocked && <MockedBadge />}
                   <span className="ml-auto text-xs text-muted-foreground">
                     {PRIORITY_LABEL[finding.priority]} priority
                   </span>
@@ -200,7 +204,7 @@ export function FindingsTable({ findings: all, reviews, onOpen }: FindingsTableP
                     empty={hasNoProof(finding) ? <NoProof /> : undefined}
                   />
                   <Stat label="Gap" value={gap} sub={pct} />
-                  <Stat label="Jev probability" value={jev} />
+                  {showJev && <Stat label="Jev probability" value={jev} />}
                 </dl>
                 {reviews[finding.id] && <ReviewChip state={reviews[finding.id]} />}
               </button>

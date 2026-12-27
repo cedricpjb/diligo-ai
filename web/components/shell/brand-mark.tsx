@@ -1,30 +1,13 @@
 import { cn } from "@/lib/utils"
 
-/** The Diligo.ai mark: a document corner with a check through it. */
+/** The Diligo.ai mark: two documents and the thread that ties a claim to its proof. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg border border-brand/35 bg-brand/10 text-brand",
-        className
-      )}
-    >
-      <svg viewBox="0 0 20 20" fill="none" className="size-4">
-        <path
-          d="M5 2.75h6.5L15.25 6.5v10.75H5z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path
-          d="m7.75 11 1.75 1.75 3.25-3.5"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
+    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-8 shrink-0", className)}>
+      <rect x="2" y="5" width="11" height="22" rx="1.5" fill="var(--paper)" />
+      <rect x="19" y="5" width="11" height="22" rx="1.5" fill="var(--paper)" />
+      <path d="M7 11.5h2.5c7 0 6 9 13 9H25" fill="none" stroke="var(--background)" strokeWidth="5" />
+      <path d="M7 11.5h2.5c7 0 6 9 13 9H25" fill="none" stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
   )
 }

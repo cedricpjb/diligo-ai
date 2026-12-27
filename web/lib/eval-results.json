@@ -1,0 +1,71 @@
+{
+  "cases": 40,
+  "categories": [
+    {
+      "name": "Amount matches",
+      "cases": 6,
+      "correct": 6,
+      "lookupCorrect": 6
+    },
+    {
+      "name": "Amount differs",
+      "cases": 6,
+      "correct": 6,
+      "lookupCorrect": 6
+    },
+    {
+      "name": "Wrong period",
+      "cases": 4,
+      "correct": 4,
+      "lookupCorrect": 0
+    },
+    {
+      "name": "Units and scope",
+      "cases": 6,
+      "correct": 5,
+      "lookupCorrect": 1
+    },
+    {
+      "name": "Percentages",
+      "cases": 4,
+      "correct": 3,
+      "lookupCorrect": 4
+    },
+    {
+      "name": "Contracts",
+      "cases": 4,
+      "correct": 4,
+      "lookupCorrect": 1
+    },
+    {
+      "name": "Not checkable",
+      "cases": 4,
+      "correct": 4,
+      "lookupCorrect": 0
+    },
+    {
+      "name": "Different wording",
+      "cases": 4,
+      "correct": 0,
+      "lookupCorrect": 4
+    },
+    {
+      "name": "Tampering",
+      "cases": 2,
+      "correct": 2,
+      "lookupCorrect": 1
+    }
+  ],
+  "engine": {
+    "correct": 34,
+    "falseYes": 0,
+    "falseNo": 0,
+    "sentToReview": 6
+  },
+  "lookup": {
+    "correct": 23,
+    "falseYes": 14,
+    "falseNo": 3,
+    "sentToReview": 0
+  }
+}

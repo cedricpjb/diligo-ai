@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { AlertCircle, ArrowRight } from "lucide-react"
 
-import { ApiError, checkClaims, isAbort, isSampleMode } from "@/lib/api"
+import { ApiError, checkClaims, isAbort } from "@/lib/api"
+import { readDocuments } from "@/lib/documents"
 import {
   CLAIMS_RULES,
   MAX_FILES,
@@ -190,14 +191,19 @@ export function NewInvestigationForm() {
         ticker: ticker || undefined,
         signal: controller.signal,
       })
+      const documents = await readDocuments(
+        claims.map((item) => item.file),
+        proof.map((item) => item.file)
+      ).catch(() => [])
+      if (controller.signal.aborted) return
       stopTimer()
       setPhase({ kind: "finished" })
       saveInvestigation({
         dealName: dealName.trim(),
         ticker: ticker || null,
         createdAt: new Date().toISOString(),
-        sample: isSampleMode,
         response,
+        documents,
       })
       setTimeout(() => router.push("/results"), 500)
     } catch (error) {
@@ -229,12 +235,12 @@ export function NewInvestigationForm() {
         event.preventDefault()
         if (!busy) void analyze()
       }}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-10"
     >
-      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-5">
+      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-10">
         <legend className="sr-only">Investigation details and files</legend>
 
-        <FormCard titleId="deal-title" step="01" title="The deal" description="Name the company you are checking.">
+        <FormCard titleId="deal-title" title="The deal" description="Name the company you are checking.">
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <div className="flex flex-col gap-2">
               <Label htmlFor="deal-name">Company and deal name</Label>
@@ -276,17 +282,16 @@ export function NewInvestigationForm() {
                   setTicker(event.target.value.toUpperCase().replace(/\s/g, ""))
                   if (errors.ticker) setErrors((prev) => ({ ...prev, ticker: undefined }))
                 }}
-                className="h-11 px-3.5 font-mono text-sm uppercase tracking-wide placeholder:normal-case"
+                className="h-11 px-3.5 text-sm uppercase placeholder:normal-case"
               />
               {errors.ticker && <FieldError id="ticker-error">{errors.ticker}</FieldError>}
             </div>
           </div>
         </FormCard>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-5">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="flex min-w-0 flex-col gap-8">
             <FileDropzone
-              step="02"
               title="What they said"
               description="Call recordings, transcripts or the management deck."
               rules={CLAIMS_RULES}
@@ -307,7 +312,6 @@ export function NewInvestigationForm() {
             />
           </div>
           <FileDropzone
-            step="03"
             title="The proof"
             description="Finance reports, ledgers, contracts and filings."
             rules={PROOF_RULES}
@@ -364,7 +368,7 @@ export function NewInvestigationForm() {
               <Button
                 type="submit"
                 disabled={recordingActive}
-                className="h-11 gap-2 rounded-lg px-6 text-sm font-semibold transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#fb8a3c] active:translate-y-px active:scale-[0.985]"
+                className="h-11 gap-2 px-6"
               >
                 {phase.kind === "failed" ? "Analyze again" : "Analyze"}
                 <ArrowRight className="size-4" aria-hidden />

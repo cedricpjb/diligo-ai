@@ -164,7 +164,7 @@ export function CallRecorder({ recording, disabled, onRecorded, onRemove, onActi
               role="timer"
               aria-live="off"
               className={cn(
-                "font-mono text-sm tabular-nums",
+                "text-sm tabular-nums",
                 status === "recording" ? "text-foreground" : "text-muted-foreground"
               )}
             >

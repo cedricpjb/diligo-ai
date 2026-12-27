@@ -12,7 +12,7 @@ the services ran in mock mode and all four findings are marked Mocked.
 | Debt | YES | YES; $0.00 / 0.00% | PASS |
 | Contracts | NO; CT-102 unsigned | NO; "The register marks CT-102 as unsigned, contradicting the claim." | PASS |
 
-The browser posted to `http://127.0.0.1:3001/api/check` and received HTTP 200. The contracts drawer quotes the original
+The browser posted to `http://127.0.0.1:3001/api/check` and received HTTP 200. The contracts finding quotes the original
 register line and names `contract-register.txt` as the proof. The browser console showed no errors or warnings. No
 responses were intercepted or replaced.
 

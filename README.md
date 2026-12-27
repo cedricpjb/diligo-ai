@@ -6,9 +6,12 @@ Diligo.ai checks what a company's management *says* against what its documents *
 summary along with the finance reports and contract registers, and it returns one finding per claim: **YES**, **NO** or
 **NEEDS REVIEW**, with the exact quotes and the dollar gap behind each decision.
 
-![Results page: four claims checked against three documents, with one YES, three NO and a largest gap of $75,000](docs/screens/results.png)
+![A management call on the left and the finance report on the right. A line runs from the CEO's revenue claim, through a gap of $3,470,000, to the revenue row that contradicts it.](docs/screens/demo.png)
 
-<sub>The fictional starter case, run end to end with no API keys. That is why every row is tagged "Mocked".</sub>
+<sub>The demo deal. The company is fictional, and the answers come from the real engine.</sub>
+
+**See it in one minute:** run `cd web && npm ci && npm run dev`, then open <http://localhost:3000/demo>. No server and no
+keys needed. Press the arrow keys to step through the claims.
 
 ## The problem
 
@@ -47,8 +50,6 @@ flowchart TD
 6. **Finding.** Code compares amounts and reads contract status. Jev, a model from TypeSafe that returns a probability,
    is used for wording. Claude then writes a short explanation, which never affects the decision.
 
-![Evidence drawer for the contracts claim, quoting the register line that marks CT-102 as unsigned](docs/screens/evidence-drawer.png)
-
 ## Design choices that matter
 
 - **Every AI quote is checked against its source.** A claim whose quote does not appear in the document is dropped before
@@ -65,10 +66,24 @@ flowchart TD
 - **Unclear means review.** Different periods, unknown currencies, conflicting figures and unreadable units all go to a
   person.
 
+## How often it is right
+
+[`evals/`](evals) holds 40 labelled cases: rounding, wrong quarters, euros, segments, conflicting files, unsigned
+contracts, forecasts, planted instructions and an invented quote. The labels were written before the first run.
+
+| | Right | Sent to a person | Wrong | Wrong YES |
+| --- | --- | --- | --- | --- |
+| **Diligo** | **34 of 40** | 6 | 0 | **0** |
+| Plain number lookup | 23 of 40 | 0 | 17 | 14 |
+
+A wrong YES is the expensive mistake in diligence, so that is the number to watch. All six misses ask for a person instead
+of guessing, and four of them are synonyms ("top line" for revenue). The cases are short, fictional and written for this
+project, and they score the decisions, not how well Claude pulls claims out of a long call.
+
 ## Mock mode: no API keys needed
 
-**Without API keys, the app runs in mock mode.** Each missing key swaps one service for a stand-in, and every finding that
-used one is labelled "Mocked" in the UI.
+**Without API keys, the app runs in mock mode.** Each missing key swaps one service for a stand-in, and the results page
+says which findings used one.
 
 | Missing key | What runs instead |
 | --- | --- |
@@ -102,11 +117,12 @@ npm ci
 npm run dev -- --port 3000
 ```
 
-Open <http://localhost:3000> and try the starter case in [`api/test/fixtures/`](api/test/fixtures): put
+Open <http://localhost:3000/new> and try the starter case in [`api/test/fixtures/`](api/test/fixtures): put
 `management-summary.txt` under **What they said**, and `finance-report.txt` and `contract-register.txt` under **The
 proof**.
 
-If you skip `NEXT_PUBLIC_API_URL`, the web app shows built-in sample findings and does not read your files.
+If you skip `NEXT_PUBLIC_API_URL`, the home page and the demo deal still work, and the upload page explains that it needs
+the API. That is also how a hosted copy behaves: `web/` builds to static pages, so any Next.js host can serve it.
 
 To use the real services, put any of the three keys above in `api/.env`. That file is git-ignored, and the browser never
 sees the keys. Optional settings are in [`api/README.md`](api/README.md).
@@ -116,7 +132,9 @@ sees the keys. Optional settings are in [`api/README.md`](api/README.md).
 ```sh
 cd api && npm test                              # 127 tests
 cd web && npm test && npm run lint              # frontend checks
-cd web && npx next typegen && npm run typecheck
+cd web && npm run typecheck
+node evals/run.mjs                              # the 40 labelled cases (build api/ first)
+node demo/build.mjs --check                     # the demo still matches the engine
 ```
 
 The API tests cover money rounding, period matching, quote checks, contract registers, retries and fallback, upload
@@ -127,7 +145,7 @@ limits, and clip playback. They use stand-ins for the outside services, so they 
 
 | Part | Built with |
 | --- | --- |
-| `web/` | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, SheetJS for Excel export |
+| `web/` | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Base UI, SheetJS for Excel export |
 | `api/` | Node 22's built-in HTTP server, TypeScript, Zod, pdf-parse, ffmpeg (optional, for audio clips) |
 | AI services | Claude (extraction, explanations), ElevenLabs Scribe (speech to text), Jev by TypeSafe (wording support) |
 
@@ -135,11 +153,12 @@ The contract between the two halves is in [`docs/API.md`](docs/API.md).
 
 ## Known limits
 
-- It runs locally. There is no hosted version, sign-in or rate limiting.
+- The API runs locally. It has no sign-in or rate limiting.
 - Scanned PDFs are not supported, because there is no OCR. PDFs are capped at 100 pages.
 - It compares US dollars only and does not convert currencies.
 - Entering a ticker labels the deal. It does not fetch SEC filings.
 - Evidence for wording claims is found by word overlap, not by meaning, so it can miss a paraphrase.
+- For PDFs, the document view shows the quoted passages, not the whole page.
 - The 80% Jev threshold for YES is a starting point and has not been validated.
 - Uploads and recordings stay in the API's memory and are never written to disk, so audio clips are gone after an hour or
   a restart.

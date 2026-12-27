@@ -125,8 +125,10 @@ export default function HomePage() {
         </h2>
         <p className={LEAD}>
           In diligence, a false YES is the expensive mistake. A plain number lookup made {lookup.falseYes} of them on the
-          same cases. Diligo missed {cases - engine.correct}, and sent{" "}
-          {engine.sentToReview === cases - engine.correct ? "every one" : engine.sentToReview} of those to a person.
+          same cases.{" "}
+          {engine.falseYes > 0 &&
+            "Diligo’s come from two things it does not check yet: which company a figure belongs to, and which accounting basis it is on. "}
+          Of its {cases - engine.correct} misses, {engine.sentToReview} went to a person.
         </p>
         <div className="mt-10">
           <Accuracy />

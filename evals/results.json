@@ -1,9 +1,16 @@
 {
-  "cases": 40,
+  "cases": 45,
   "engine": {
     "correct": 34,
-    "falseYes": [],
-    "falseNo": [],
+    "falseYes": [
+      "basis-gaap-on-managed",
+      "basis-non-gaap-on-reported",
+      "company-not-in-proof",
+      "basis-unlabelled-proof"
+    ],
+    "falseNo": [
+      "basis-reported-as-verb"
+    ],
     "sentToReview": [
       "unit-note-at-top",
       "percent-growth",
@@ -15,7 +22,7 @@
     "dropped": []
   },
   "lookup": {
-    "correct": 23,
+    "correct": 24,
     "falseYes": [
       "period-prior-quarter",
       "period-only-other",
@@ -30,7 +37,11 @@
       "contracts-csv",
       "contracts-pending",
       "near-miss-metric",
-      "invented-quote"
+      "invented-quote",
+      "basis-gaap-on-managed",
+      "basis-non-gaap-on-reported",
+      "company-not-in-proof",
+      "basis-unlabelled-proof"
     ],
     "falseNo": [
       "no-evidence",
@@ -93,6 +104,12 @@
       "name": "Tampering",
       "cases": 2,
       "correct": 2,
+      "lookupCorrect": 1
+    },
+    {
+      "name": "Company and basis",
+      "cases": 5,
+      "correct": 0,
       "lookupCorrect": 1
     }
   ],
@@ -375,6 +392,41 @@
       "category": "Tampering",
       "expected": "DROPPED",
       "actual": "DROPPED",
+      "lookup": "YES"
+    },
+    {
+      "id": "basis-gaap-on-managed",
+      "category": "Company and basis",
+      "expected": "NO",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "basis-non-gaap-on-reported",
+      "category": "Company and basis",
+      "expected": "NO",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "company-not-in-proof",
+      "category": "Company and basis",
+      "expected": "NEEDS_REVIEW",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "basis-unlabelled-proof",
+      "category": "Company and basis",
+      "expected": "NEEDS_REVIEW",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "basis-reported-as-verb",
+      "category": "Company and basis",
+      "expected": "YES",
+      "actual": "NO",
       "lookup": "YES"
     }
   ]

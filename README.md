@@ -68,17 +68,20 @@ flowchart TD
 
 ## How often it is right
 
-[`evals/`](evals) holds 40 labelled cases: rounding, wrong quarters, euros, segments, conflicting files, unsigned
-contracts, forecasts, planted instructions and an invented quote. The labels were written before the first run.
+[`evals/`](evals) holds 45 labelled cases: rounding, wrong quarters, euros, segments, conflicting files, unsigned
+contracts, forecasts, planted instructions, an invented quote, and the wrong company or accounting basis.
 
-| | Right | Sent to a person | Wrong | Wrong YES |
+| | Right | Sent to a person | Wrong NO | Wrong YES |
 | --- | --- | --- | --- | --- |
-| **Diligo** | **34 of 40** | 6 | 0 | **0** |
-| Plain number lookup | 23 of 40 | 0 | 17 | 14 |
+| **Diligo** | **34 of 45** | 6 | 1 | **4** |
+| Plain number lookup | 24 of 45 | 0 | 3 | 18 |
 
-A wrong YES is the expensive mistake in diligence, so that is the number to watch. All six misses ask for a person instead
-of guessing, and four of them are synonyms ("top line" for revenue). The cases are short, fictional and written for this
-project, and they score the decisions, not how well Claude pulls claims out of a long call.
+A wrong YES is the expensive mistake in diligence, so that is the number to watch. The first 40 cases showed none. Later
+probing found four, all of one kind: a real figure that belongs to another company or another accounting basis. They are
+in the suite now, failing, until the engine handles them.
+
+The cases are short and written for this project. They score the decisions, not how well Claude pulls claims out of a long
+call.
 
 ## Mock mode: no API keys needed
 
@@ -133,7 +136,7 @@ sees the keys. Optional settings are in [`api/README.md`](api/README.md).
 cd api && npm test                              # 127 tests
 cd web && npm test && npm run lint              # frontend checks
 cd web && npm run typecheck
-node evals/run.mjs                              # the 40 labelled cases (build api/ first)
+node evals/run.mjs                              # the 45 labelled cases (build api/ first)
 node demo/build.mjs --check                     # the demo still matches the engine
 ```
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 
 import { buildRows, DEFAULT_VIEW, type ListView } from "@/lib/claim-list"
 import { buildSheets, readingOrder, type DealDocument } from "@/lib/documents"
@@ -51,6 +52,9 @@ export function Workspace({
   const [selectedId, setSelectedId] = useState<string | null>(sorted[0]?.id ?? null)
   const [reviews, setReviews] = useState<Record<string, ReviewState | undefined>>({})
   const selected = selectedId === null ? undefined : byId.get(selectedId)
+  const selectedRow = rows.find((row) => row.finding.id === selectedId)
+
+  const deskRef = useRef<HTMLDivElement>(null)
 
   // The open document follows the selection until the analyst opens another one by hand.
   const [opened, setOpened] = useState<{ claim?: string; proof?: string }>({})
@@ -62,14 +66,25 @@ export function Workspace({
     setOpened({})
   }
 
+  /** Selects a claim and puts the keyboard on its words, or on its proof. With no proof, on the panel that says so. */
+  function moveTo(id: string, side: "claim" | "proof") {
+    flushSync(() => select(id))
+    const desk = deskRef.current
+    const sheet = desk?.querySelectorAll<HTMLElement>("[data-sheet]")[side === "claim" ? 0 : 1]
+    const target = sheet?.querySelector<HTMLElement>(`[data-finding~="${CSS.escape(id)}"]`)
+    ;(target ?? desk?.querySelector<HTMLElement>("[data-panel]"))?.focus({ preventScroll: true })
+  }
+
   function step(by: 1 | -1) {
     if (order.length === 0) return
     const at = selectedId === null ? -1 : order.indexOf(selectedId)
-    select(order[(at + by + order.length) % order.length]!)
+    const next = order[(at + by + order.length) % order.length]!
+    // When the keyboard is on a passage, it moves along with the selection.
+    if (document.activeElement?.closest("[data-finding]")) moveTo(next, "claim")
+    else select(next)
   }
 
   // Opening a claim from the list lands on its words in the document, so the keyboard carries on from there.
-  const deskRef = useRef<HTMLDivElement>(null)
   const landRef = useRef(false)
   useEffect(() => {
     if (view !== "documents" || !landRef.current || selectedId === null) return
@@ -120,11 +135,17 @@ export function Workspace({
     )
   }
 
-  if (!selected) return null
+  if (!selected || !selectedRow) return <p className="py-10 text-muted-foreground">There are no claims to show.</p>
 
   return (
     <div
       ref={deskRef}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !(event.target instanceof Element)) return
+        const [said] = event.currentTarget.querySelectorAll("[data-sheet]")
+        // Back from the evidence to the words it answers.
+        if (!said?.contains(event.target)) moveTo(selected.id, "claim")
+      }}
       className={cn(
         "relative grid min-h-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_19rem_minmax(0,1fr)] xl:gap-14",
         className
@@ -138,10 +159,11 @@ export function Workspace({
         findings={byId}
         selectedId={selectedId}
         onSelect={select}
+        onEnter={(id) => moveTo(id, "proof")}
         className="h-[23rem] lg:h-auto"
       />
       <FindingPanel
-        finding={selected}
+        row={selectedRow}
         position={Math.max(order.indexOf(selected.id), 0) + 1}
         total={sorted.length}
         review={reviews[selected.id]}

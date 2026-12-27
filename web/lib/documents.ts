@@ -263,6 +263,8 @@ export interface Place {
   line: number | null
   time: number | null
   speaker: string | null
+  /** True when the file's text is here but the words are not in it. */
+  unplaced: boolean
 }
 
 /** Where a finding was said, or where its proof is. Null when there is no such passage. */
@@ -278,6 +280,7 @@ export function placeOf(finding: Finding, role: DocumentRole, sheets: Sheet[]): 
     name: source.name,
     line: (line && line.kind !== "gap" && line.number) || null,
     time: text?.time ?? null,
+    unplaced: line?.key === `quote-${finding.id}` && !sheet!.excerptOnly,
     speaker: role === "claim" ? text?.speaker ?? finding.claim_source.speaker ?? null : null,
   }
 }

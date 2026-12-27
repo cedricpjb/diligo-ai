@@ -95,10 +95,12 @@ const placed = (item, text, transcript = null) =>
   placeOf(item, "claim", buildSheets({ findings: [item], transcript }, text === null ? [] : [{ name: "call.txt", role: "claim", text }]))
 assert.equal(placed(finding("cash was $1"), "one\r\n\r\ntwo\r\ncash was $1").line, 4)
 assert.equal(placed(finding("not in the text"), "one\ntwo").line, null)
+assert.equal(placed(finding("not in the text"), "one\ntwo").unplaced, true)
+assert.equal(placed(finding("not in the text"), null).unplaced, false)
 assert.equal(placed(finding("cash was $1"), null).line, null)
 const audio = placed(
   finding("cash was $1", { timestamp_start: 4.2 }), null,
   { segments: [{ source: "call.txt", start: 0, end: 4.2, speaker: "A", text: "hello" }, { source: "call.txt", start: 4.2, end: 7, speaker: "B", text: "cash was $1" }] }
 )
-assert.deepEqual(audio, { name: "call.txt", line: null, time: 4.2, speaker: "B" })
+assert.deepEqual(audio, { name: "call.txt", line: null, time: 4.2, speaker: "B", unplaced: false })
 console.log("claim list: all checks passed")

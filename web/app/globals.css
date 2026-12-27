@@ -355,6 +355,11 @@
   .mark[aria-pressed="true"] {
     box-shadow: 0 0 0 2px var(--brand);
   }
+  /* The keyboard's place, told apart from the selection. */
+  .mark:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
 
   /* Answer review. The figure that was checked is ringed in the thread's colour: it is evidence, not a verdict.
      The figure that was asked for is outlined in ink, with no thread to it. The same cell can be both. */

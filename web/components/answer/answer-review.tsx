@@ -7,7 +7,6 @@ import { Check, CircleHelp, Undo2, X } from "lucide-react"
 import {
   correctedAnswer,
   describe,
-  billionsFromCents,
   EXPERIMENTS,
   factLabel,
   FILING,
@@ -19,9 +18,9 @@ import {
   type Period,
   type Question,
 } from "@/lib/answer"
-import { buildSheets, findCell } from "@/lib/documents"
+import { buildSheets, findCell, placeOf, type Place } from "@/lib/documents"
 import type { Finding } from "@/lib/types"
-import { toCents } from "@/lib/money"
+import { formatCents, formatShort, signedGapCents } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Choice } from "@/components/ui/choice"
@@ -52,7 +51,9 @@ export function AnswerReview({ className }: { className?: string }) {
     { name: FILING.name, role: "proof", text: FILING.text },
   ])
   const filing = sheets.find((sheet) => sheet.role === "proof")
-  const target = lookUp(correctedAnswer(question), question).response.findings[0]!
+  const corrected = lookUp(correctedAnswer(question), question).response
+  const target = corrected.findings[0]!
+  const askedSheets = buildSheets(corrected, [{ name: FILING.name, role: "proof", text: FILING.text }])
   const checked = finding.proof_source && stated.period ? findCell(filing, finding.proof_source.quote, stated.period) : null
   const asked = findCell(filing, target.proof_source!.quote, question.period)
   const met = checked !== null && checked.key === asked?.key && checked.cell === asked.cell
@@ -103,6 +104,8 @@ export function AnswerReview({ className }: { className?: string }) {
           cites={factLabel(stated.basis, stated.period)}
           asks={factLabel(question.basis, question.period)}
           askedAmount={target.proof_usd}
+          saidAt={placeOf(finding, "claim", sheets)}
+          askedAt={placeOf(target, "proof", askedSheets)}
           suggestion={review.facts[0]!.suggestion ? lookUp(correctedAnswer(question), question).response.findings[0]!.claim : null}
           previewing={state.previewing}
           canUndo={state.before !== null}
@@ -209,6 +212,8 @@ interface VerdictPanelProps {
   cites: string
   asks: string
   askedAmount: string | null
+  saidAt: Place | null
+  askedAt: Place | null
   /** The corrected sentence, when the filing settles it. */
   suggestion: string | null
   previewing: boolean
@@ -221,7 +226,7 @@ interface VerdictPanelProps {
 function VerdictPanel(props: VerdictPanelProps) {
   const { finding, verdict, suggestion, previewing, canUndo } = props
   const { label, classes, icon: Icon } = ACTION[props.action]
-  const same = finding.claimed_usd === props.askedAmount
+  const gapCents = signedGapCents(finding.claimed_usd, props.askedAmount)
   const actionsRef = useRef<HTMLDivElement>(null)
   // Each action swaps its own button for the next one, so keyboard focus is handed on instead of lost.
   const act = (change: () => void) => {
@@ -237,6 +242,14 @@ function VerdictPanel(props: VerdictPanelProps) {
           {label}
         </p>
         <h2 className="mt-1.5 text-2xl leading-[1.15] font-bold tracking-tight text-balance">{verdict.title}</h2>
+        {gapCents !== null && gapCents !== 0 && (
+          <>
+            <p className="num mt-4 text-[2.75rem] leading-none font-bold">{formatShort(gapCents, { signed: true })}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <span className="num">{formatCents(gapCents, { signed: true })}</span> off what you asked for
+            </p>
+          </>
+        )}
         </div>
       </div>
 
@@ -252,22 +265,18 @@ function VerdictPanel(props: VerdictPanelProps) {
             <th scope="row" className="py-1 text-left font-normal">
               The answer says
               <span className="block text-muted-foreground">{props.cites}</span>
+              <Source place={props.saidAt} />
             </th>
-            <td className="py-1 num text-right align-top">{formatBillions(finding.claimed_usd)}</td>
+            <td className="num py-1 pl-2 text-right align-top whitespace-nowrap">{formatBillions(finding.claimed_usd)}</td>
           </tr>
           <tr>
             <th scope="row" className="py-1 text-left font-normal">
               You asked for
               <span className="block text-muted-foreground">{props.asks}</span>
+              <Source place={props.askedAt} />
             </th>
-            <td className="py-1 num text-right align-top">{formatBillions(props.askedAmount)}</td>
+            <td className="num py-1 pl-2 text-right align-top whitespace-nowrap">{formatBillions(props.askedAmount)}</td>
           </tr>
-          {!same && (
-            <tr className="border-t border-foreground/50">
-              <th scope="row" className="pt-2 text-left font-normal">Difference</th>
-              <td className="num pt-2 text-right text-lg leading-none font-bold">{difference(finding.claimed_usd, props.askedAmount)}</td>
-            </tr>
-          )}
         </tbody>
       </table>
 
@@ -302,6 +311,16 @@ function VerdictPanel(props: VerdictPanelProps) {
   )
 }
 
+function Source({ place }: { place: Place | null }) {
+  if (!place) return null
+  return (
+    <span className="block text-[13px] text-muted-foreground">
+      {place.name}
+      {place.line !== null && `, line ${place.line}`}
+    </span>
+  )
+}
+
 function CheckRow({ question, answer, last = false }: { question: string; answer: Answered; last?: boolean }) {
   const { word, classes, icon: Icon } = MARK[answer]
   return (
@@ -313,10 +332,4 @@ function CheckRow({ question, answer, last = false }: { question: string; answer
       </dd>
     </div>
   )
-}
-
-function difference(a: string | null, b: string | null): string | null {
-  const [from, to] = [toCents(a), toCents(b)]
-  // Whole cents all the way through, never floats.
-  return from === null || to === null ? null : billionsFromCents(Math.abs(from - to))
 }

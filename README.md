@@ -1,1 +1,146 @@
 # Diligo.ai
+
+**Every claim. Verified by evidence.**
+
+Diligo.ai checks what a company's management *says* against what its documents *show*. Upload a call recording or
+summary along with the finance reports and contract registers, and it returns one finding per claim: **YES**, **NO** or
+**NEEDS REVIEW**, with the exact quotes and the dollar gap behind each decision.
+
+![Results page: four claims checked against three documents, with one YES, three NO and a largest gap of $75,000](docs/screens/results.png)
+
+<sub>The fictional starter case, run end to end with no API keys. That is why every row is tagged "Mocked".</sub>
+
+## The problem
+
+In due diligence, management makes dozens of claims on calls and in decks. An analyst then has to find each one in the
+reports, check the number, and note where it came from. Asking an AI model to do it all is risky: it can invent a quote
+or get the arithmetic wrong, and either mistake looks as confident as a right answer.
+
+Diligo.ai lets AI read the language and leaves the numbers, quotes and contract status to ordinary, tested code.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Claims<br/>text, PDF, audio"] --> B["Transcribe audio<br/>ElevenLabs"]
+    B --> C["Extract claims<br/>Claude"]
+    C --> D{"Quote found word<br/>for word in source?"}
+    D -- no --> X["Dropped"]
+    D -- yes --> E["Match evidence<br/>code"]
+    P["Proof<br/>text, PDF, CSV"] --> E
+    E -- "amounts, percentages" --> F["Compare<br/>code"]
+    E -- "contract status" --> H["Read register<br/>code"]
+    E -- "wording" --> G["Score support<br/>Jev"]
+    F --> I["Finding<br/>YES / NO / NEEDS REVIEW"]
+    H --> I
+    G --> I
+```
+
+1. **Upload.** The browser sends the claims and the proof to one endpoint, `POST /api/check`. You can also record a call
+   in the browser.
+2. **Transcription.** Audio becomes text with word timings and speakers, so a finding can point to the moment a claim was
+   spoken.
+3. **Claim extraction.** Claude splits the text into single claims and copies the quote for each one.
+4. **Quote verification.** Code searches the source for each quote. If it is not there word for word, the claim is dropped.
+5. **Evidence matching.** Code finds the same metric, for the same period, in the proof. If nothing matches, the answer is
+   NEEDS REVIEW, never a guess.
+6. **Finding.** Code compares amounts and reads contract status. Jev, a model from TypeSafe that returns a probability,
+   is used for wording. Claude then writes a short explanation, which never affects the decision.
+
+![Evidence drawer for the contracts claim, quoting the register line that marks CT-102 as unsigned](docs/screens/evidence-drawer.png)
+
+## Design choices that matter
+
+- **Every AI quote is checked against its source.** A claim whose quote does not appear in the document is dropped before
+  any checking, and both quotes in a finding are checked again before it is returned.
+  ([`extract.ts`](api/src/extract.ts), [`check.ts`](api/src/check.ts))
+- **The AI never does money math.** Amounts are parsed, scaled, compared and rounded in code as `BigInt` integer cents, so
+  there is no floating-point drift. `$1.25M` is compared at the precision it was stated.
+  ([`money.ts`](api/src/money.ts))
+- **AI alone cannot say NO.** A NO needs a hard contradiction found by code: a different amount, a different percentage or
+  an unsigned contract. A low Jev score only gives NEEDS REVIEW.
+- **Failed Claude calls retry, then fall back.** A failed call is retried once. If it fails again, that chunk of the
+  document goes to a simpler rule-based extractor and its findings are marked `mocked`. Output that gets cut off is split
+  into smaller pieces instead. ([`claude.ts`](api/src/claude.ts))
+- **Unclear means review.** Different periods, unknown currencies, conflicting figures and unreadable units all go to a
+  person.
+
+## Mock mode: no API keys needed
+
+**Without API keys, the app runs in mock mode.** Each missing key swaps one service for a stand-in, and every finding that
+used one is labelled "Mocked" in the UI.
+
+| Missing key | What runs instead |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Rule-based extraction (revenue, cash, debt, signed contracts) and fixed explanations |
+| `JEV_API_KEY` | Fixed placeholder probabilities |
+| `ELEVENLABS_API_KEY` | A fixed demo transcript. It does **not** describe the audio you uploaded |
+
+The money comparison, quote checks and contract checks are the same real code in both modes.
+
+## Run it
+
+You need Node 22 (22.13 or newer). Use two terminals.
+
+```sh
+# Terminal 1: the API on http://localhost:3001
+cd api
+npm ci
+npm run dev
+```
+
+Create a file named `web/.env.local` with this line, so the web app uses the API:
+
+```sh
+NEXT_PUBLIC_API_URL=http://127.0.0.1:3001
+```
+
+```sh
+# Terminal 2: the web app on http://localhost:3000
+cd web
+npm ci
+npm run dev -- --port 3000
+```
+
+Open <http://localhost:3000> and try the starter case in [`api/test/fixtures/`](api/test/fixtures): put
+`management-summary.txt` under **What they said**, and `finance-report.txt` and `contract-register.txt` under **The
+proof**.
+
+If you skip `NEXT_PUBLIC_API_URL`, the web app shows built-in sample findings and does not read your files.
+
+To use the real services, put any of the three keys above in `api/.env`. That file is git-ignored, and the browser never
+sees the keys. Optional settings are in [`api/README.md`](api/README.md).
+
+## Tests
+
+```sh
+cd api && npm test                              # 127 tests
+cd web && npm test && npm run lint              # frontend checks
+cd web && npx next typegen && npm run typecheck
+```
+
+The API tests cover money rounding, period matching, quote checks, contract registers, retries and fallback, upload
+limits, and clip playback. They use stand-ins for the outside services, so they need no keys and make no paid calls. The
+[integration page](docs/challenge-1-integration.md) shows the starter case run through the real UI.
+
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| `web/` | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, SheetJS for Excel export |
+| `api/` | Node 22's built-in HTTP server, TypeScript, Zod, pdf-parse, ffmpeg (optional, for audio clips) |
+| AI services | Claude (extraction, explanations), ElevenLabs Scribe (speech to text), Jev by TypeSafe (wording support) |
+
+The contract between the two halves is in [`docs/API.md`](docs/API.md).
+
+## Known limits
+
+- It runs locally. There is no hosted version, sign-in or rate limiting.
+- Scanned PDFs are not supported, because there is no OCR. PDFs are capped at 100 pages.
+- It compares US dollars only and does not convert currencies.
+- Entering a ticker labels the deal. It does not fetch SEC filings.
+- Evidence for wording claims is found by word overlap, not by meaning, so it can miss a paraphrase.
+- The 80% Jev threshold for YES is a starting point and has not been validated.
+- Uploads and recordings stay in the API's memory and are never written to disk, so audio clips are gone after an hour or
+  a restart.
+- It supports an analyst's review and does not replace one.

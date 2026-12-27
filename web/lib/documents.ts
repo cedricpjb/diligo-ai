@@ -161,7 +161,7 @@ function splitLines(text: string, ranges: Range[], segments: TranscriptSegment[]
     const key = `line-${from}`
     const inside = ranges.filter((range) => range.from < to && range.to > from)
     const marked = inside.length > 0
-    const cells = csv && !raw.includes('"') ? raw.split(",") : raw.split("|")
+    const cells = csv && !raw.includes('"') ? raw.split(",") : raw.split(raw.includes("\t") ? "\t" : "|")
     if (cells.length > 1 && segments.length === 0) {
       all.push({ marked, line: { kind: "row", key, cells: cells.map((cell) => cell.trim()), ids: inside.map((range) => range.id) } })
       continue
@@ -221,6 +221,33 @@ function aroundMarks(all: { line: Line; marked: boolean }[]): Line[] {
   })
   if (hidden > 0) lines.push({ kind: "gap", key: "gap-end", count: hidden })
   return lines
+}
+
+/** Where one figure sits on a sheet: the row's key and the cell's place in it. */
+export interface CellTarget {
+  key: string
+  cell: number
+}
+
+/** "4Q24" as "2024-Q4", the way the API writes periods. Null for anything else. */
+export function columnPeriod(cell: string): string | null {
+  const match = /^(?:([1-4])Q(?:20)?(\d{2})|Q([1-4]) (?:20)?(\d{2}))$/.exec(cell.trim())
+  return match ? `20${match[2] ?? match[4]}-Q${match[1] ?? match[3]}` : null
+}
+
+/** The cell a quoted table row holds for a period, read from the nearest header row above it. */
+export function findCell(sheet: Sheet | undefined, quote: string, period: string): CellTarget | null {
+  const wanted = quote.split(quote.includes("\t") ? "\t" : "|").map((cell) => cell.trim()).join("\t")
+  let header: string[] = []
+  for (const line of sheet?.lines ?? []) {
+    if (line.kind !== "row") continue
+    if (line.cells.some((cell) => columnPeriod(cell))) header = line.cells
+    if (line.cells.join("\t") !== wanted) continue
+    // Counted from the right, because a header row may leave out the empty cell over the labels.
+    const fromRight = header.length - header.findIndex((cell) => columnPeriod(cell) === period)
+    return fromRight > header.length ? null : { key: line.key, cell: line.cells.length - fromRight }
+  }
+  return null
 }
 
 /** Findings in the order they are said: the order Previous and Next follow. */

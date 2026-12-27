@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Diligo.ai",
   },
   description:
-    "Diligo.ai reads a management call, finds every claim in it, and checks each one against the company's own documents.",
+    "Diligo.ai checks financial answers twice: does the filing back them, and do they answer the question that was asked?",
 }
 
 export const viewport: Viewport = {

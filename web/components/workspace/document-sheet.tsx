@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react"
 
 import { formatTimestamp } from "@/lib/findings"
-import type { Line, Part, Sheet } from "@/lib/documents"
+import type { CellTarget, Line, Part, Sheet } from "@/lib/documents"
 import type { Decision, Finding } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -16,6 +16,11 @@ interface DocumentSheetProps {
   findings: Map<string, Finding>
   selectedId: string | null
   onSelect: (id: string) => void
+  /**
+   * Answer review: the figure the answer was checked against, what to call it, and the figure that was asked for.
+   * Marks are then plain text, with no verdict colour and nothing to click, because there is only one claim.
+   */
+  review?: { checked: CellTarget | null; checkedLabel: string; asked: CellTarget | null }
   className?: string
 }
 
@@ -34,6 +39,7 @@ export function DocumentSheet({
   findings,
   selectedId,
   onSelect,
+  review,
   className,
 }: DocumentSheetProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -64,7 +70,7 @@ export function DocumentSheet({
                 aria-pressed={item === sheet}
                 onClick={() => onActivate(item.name)}
                 className={cn(
-                  "max-w-full truncate rounded-sm border-b-2 py-0.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "max-w-full truncate border-b-2 py-0.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   item === sheet
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -102,6 +108,7 @@ export function DocumentSheet({
                 findings={findings}
                 selectedId={selectedId}
                 onSelect={onSelect}
+                review={review}
               />
             ))}
           </>
@@ -115,9 +122,11 @@ interface MarkProps {
   findings: Map<string, Finding>
   selectedId: string | null
   onSelect: (id: string) => void
+  review?: DocumentSheetProps["review"]
 }
 
-function markProps(ids: string[], label: string, { findings, selectedId, onSelect }: MarkProps) {
+function markProps(ids: string[], label: string, { findings, selectedId, onSelect, review }: MarkProps) {
+  if (review) return { "data-finding": ids.join(" ") }
   const selected = selectedId !== null && ids.includes(selectedId)
   const id = selected ? selectedId : ids[0]!
   const decision = findings.get(id)?.decision ?? "NEEDS_REVIEW"
@@ -150,13 +159,27 @@ function SheetLine({ line, ...marks }: { line: Line } & MarkProps) {
 
   if (line.kind === "row") {
     // A header row has no label, so all of its cells line up over the numbers.
-    const header = line.ids.length === 0 && line.cells.every((cell) => /\d/.test(cell))
-    const [label, ...values] = header ? ["", ...line.cells] : line.cells
+    const header = line.ids.length === 0 && line.cells.every((cell, index) => /\d/.test(cell) || (index === 0 && !cell))
+    const [label, ...values] = header && line.cells[0] ? ["", ...line.cells] : line.cells
+    const { review } = marks
+    const checked = review?.checked?.key === line.key ? review.checked.cell : null
+    const asked = review?.asked?.key === line.key ? review.asked.cell : null
+    const tag = checked !== null ? review!.checkedLabel : asked !== null ? "You asked for this" : null
     const content = (
       <>
-        <span className="min-w-0 flex-1">{label}</span>
+        <span className="min-w-0 flex-1">
+          {label}
+          {tag && <span className="block font-sans text-[13px] leading-snug font-semibold text-ink">{tag}</span>}
+        </span>
         {values.map((value, index) => (
-          <span key={index} className="w-[4.6rem] shrink-0 text-right tabular-nums sm:w-24">
+          <span
+            key={index}
+            className={cn(
+              "w-[4.6rem] shrink-0 self-start text-right tabular-nums sm:w-24",
+              checked === index + 1 && "cell-checked",
+              asked === index + 1 && "cell-asked"
+            )}
+          >
             {value}
           </span>
         ))}
@@ -164,7 +187,7 @@ function SheetLine({ line, ...marks }: { line: Line } & MarkProps) {
     )
     const row = "-mx-1.5 flex gap-2 border-b border-paper-line px-1.5 py-1.5 leading-snug"
     return line.ids.length > 0 ? (
-      <div className={cn(row, "mark")} {...markProps(line.ids, line.cells.join(", "), marks)}>
+      <div className={cn(row, marks.review ? "mark-review-row" : "mark")} {...markProps(line.ids, line.cells.join(", "), marks)}>
         {content}
       </div>
     ) : (
@@ -198,7 +221,7 @@ function SheetLine({ line, ...marks }: { line: Line } & MarkProps) {
 function Passage({ part, ...marks }: { part: Part } & MarkProps) {
   if (part.ids.length === 0) return part.text
   return (
-    <span className="mark" {...markProps(part.ids, part.text, marks)}>
+    <span className={marks.review ? "mark-review" : "mark"} {...markProps(part.ids, part.text, marks)}>
       {part.text}
     </span>
   )

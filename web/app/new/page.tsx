@@ -38,7 +38,7 @@ function NoServer() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/demo" className={buttonVariants({ className: "h-11 px-5" })}>
-          Open the demo deal
+          Open the demo
         </Link>
         <a href={`${REPO_URL}#run-it`} className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
           How to run it

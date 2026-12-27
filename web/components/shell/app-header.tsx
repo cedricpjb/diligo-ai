@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { BrandMark } from "./brand-mark"
-import { NAV_ITEMS, REPO_URL } from "./nav"
+import { activeHref, NAV_ITEMS, REPO_URL } from "./nav"
 
 const FOCUS = "rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 export function AppHeader() {
-  const pathname = usePathname()
+  const current = activeHref(usePathname())
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background">
@@ -21,7 +21,7 @@ export function AppHeader() {
         </Link>
         <nav aria-label="Main" className="flex min-w-0 flex-1 items-center justify-end sm:justify-start sm:gap-1">
           {NAV_ITEMS.map((item) => {
-            const active = pathname.startsWith(item.href)
+            const active = item.href === current
             return (
               <Link
                 key={item.href}

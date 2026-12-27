@@ -1,17 +1,25 @@
 # Diligo.ai
 
-**Every claim. Verified by evidence.**
+**Right number, wrong question.**
 
-Diligo.ai checks what a company's management *says* against what its documents *show*. Upload a call recording or
-summary along with the finance reports and contract registers, and it returns one finding per claim: **YES**, **NO** or
-**NEEDS REVIEW**, with the exact quotes and the dollar gap behind each decision.
+An AI can quote a real figure from a real filing and still mislead you. Diligo.ai checks a financial answer twice: does the
+filing back it, and does it answer what was asked? AI reads the language. Plain, tested code makes every decision.
+
+![Asked for reported revenue, an AI answered with managed revenue, $43.738 billion. A line ties the answer to the managed row of JPMorgan Chase's filing. A dashed outline marks the figure that was asked for, $42.768 billion. The result says: right number, wrong question.](docs/screens/answer.png)
+
+<sub>The figures are real, from JPMorgan Chase's Q4 2024 earnings release. The AI answer is made up, and the bank made no
+error. The list of claims an AI would pull from it is scripted. Every decision comes from the real engine.</sub>
+
+**Try it in one minute:** run `cd web && npm ci && npm run dev`, then open <http://localhost:3000/demo> and try to fool it.
+No server and no keys needed.
+
+It checks whole management calls as well. Give it a recording or summary with the finance reports and contract registers,
+and it returns one finding per claim, **YES**, **NO** or **NEEDS REVIEW**, with the exact quotes and the dollar gap behind
+each one.
 
 ![A management call on the left and the finance report on the right. A line runs from the CEO's revenue claim, through a gap of $3,470,000, to the revenue row that contradicts it.](docs/screens/demo.png)
 
-<sub>The demo deal. The company is fictional, and the answers come from the real engine.</sub>
-
-**See it in one minute:** run `cd web && npm ci && npm run dev`, then open <http://localhost:3000/demo>. No server and no
-keys needed. Press the arrow keys to step through the claims.
+<sub>The full deal, at `/demo/kestrel`. The company is fictional, and the answers come from the real engine.</sub>
 
 ## The problem
 
@@ -92,7 +100,8 @@ citation checks out.
 
 Send a question with the check (`request` in [`docs/API.md`](docs/API.md)) and Diligo reviews the whole draft: does the
 proof support each claim, does one of them answer the question, and was anything skipped? It answers pass, revise or review,
-with a suggested figure quoted from the proof. This part has no screen yet. To see it:
+with a suggested figure quoted from the proof. The `/demo` screen shows this with every result worked out ahead of time by
+the engine. The upload page does not take a question yet. To run it yourself:
 
 ```bash
 cd api && npm ci && npm run build && cd ..
@@ -141,7 +150,7 @@ Open <http://localhost:3000/new> and try the starter case in [`api/test/fixtures
 `management-summary.txt` under **What they said**, and `finance-report.txt` and `contract-register.txt` under **The
 proof**.
 
-If you skip `NEXT_PUBLIC_API_URL`, the home page and the demo deal still work, and the upload page explains that it needs
+If you skip `NEXT_PUBLIC_API_URL`, the home page and both demos still work, and the upload page explains that it needs
 the API. That is also how a hosted copy behaves: `web/` builds to static pages, so any Next.js host can serve it.
 
 To use the real services, put any of the three keys above in `api/.env`. That file is git-ignored, and the browser never
@@ -155,7 +164,8 @@ cd web && npm test && npm run lint              # frontend checks
 cd web && npm run typecheck
 node evals/request/run.mjs                      # the 25 question cases
 node evals/run.mjs                              # the 45 labelled cases (build api/ first)
-node demo/build.mjs --check                     # the demo still matches the engine
+node demo/build.mjs --check                     # both demos still match the engine
+node demo/build-answer.mjs --check
 ```
 
 The API tests cover money rounding, period matching, quote checks, contract registers, retries and fallback, upload

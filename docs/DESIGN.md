@@ -11,6 +11,11 @@
 The documents are the interface. What was said is on the left, what the documents show is on the right, and an orange
 thread joins the exact words on each side through the gap between them. Everything else stays quiet.
 
+On the answer-review screen the left document is an AI's answer, and the question sits above both. The thread runs to the
+figure the answer was checked against. The figure that was asked for gets a dashed ink outline and **no thread**. The
+distance between the two is the point of the screen. The thread means "this is where it came from", never "this is right",
+so a true number that answers the wrong question is not marked red on the document.
+
 A dark desk with white documents on it. Anything white is a document, or a place to put one.
 
 ## Color
@@ -52,6 +57,7 @@ Always give the answer in words too. Never use color alone.
 
 ## Avoid
 
+- A second way to mark evidence. There is the thread, the ring and the dashed outline, and that is all.
 - Boxes around things that are not documents.
 - A row of identical stat cards.
 - Gradients, glass and decoration that does not help the analyst.

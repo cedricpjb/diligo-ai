@@ -262,11 +262,13 @@ function VerdictPanel(props: VerdictPanelProps) {
   return (
     <section aria-label="Result" className="flex min-h-0 min-w-0 flex-col gap-5 lg:min-h-[34rem] lg:pt-1">
       <div aria-live="polite">
+        <div key={verdict.title} className="verdict-in">
         <p className={cn("flex items-center gap-1.5 text-sm font-bold", classes)}>
           <Icon className="size-4" strokeWidth={3} aria-hidden />
           {label}
         </p>
         <h2 className="mt-1.5 text-2xl leading-[1.15] font-bold tracking-tight text-balance">{verdict.title}</h2>
+        </div>
       </div>
 
       <dl className="border-y text-sm">
@@ -282,19 +284,19 @@ function VerdictPanel(props: VerdictPanelProps) {
               The answer says
               <span className="block text-muted-foreground">{props.cites}</span>
             </th>
-            <td className="py-1 text-right align-top tabular-nums">{formatBillions(finding.claimed_usd)}</td>
+            <td className="py-1 num text-right align-top">{formatBillions(finding.claimed_usd)}</td>
           </tr>
           <tr>
             <th scope="row" className="py-1 text-left font-normal">
               You asked for
               <span className="block text-muted-foreground">{props.asks}</span>
             </th>
-            <td className="py-1 text-right align-top tabular-nums">{formatBillions(props.askedAmount)}</td>
+            <td className="py-1 num text-right align-top">{formatBillions(props.askedAmount)}</td>
           </tr>
           {!same && (
             <tr className="border-t border-foreground/50">
               <th scope="row" className="pt-2 text-left font-normal">Difference</th>
-              <td className="pt-2 text-right text-lg leading-none font-bold tabular-nums">{difference(finding.claimed_usd, props.askedAmount)}</td>
+              <td className="num pt-2 text-right text-lg leading-none font-bold">{difference(finding.claimed_usd, props.askedAmount)}</td>
             </tr>
           )}
         </tbody>
@@ -318,7 +320,7 @@ function VerdictPanel(props: VerdictPanelProps) {
           <div className="flex flex-col gap-3 border-l-2 border-foreground/50 pl-4">
             <p className="text-sm leading-relaxed">
               <span className="block text-muted-foreground">The answer would become</span>
-              <span className="font-document text-base">{suggestion}</span>
+              <span className="text-base">{suggestion}</span>
             </p>
             <div className="flex gap-2">
               <Button onClick={() => act(props.onApply)} className="h-10 px-4">Apply</Button>

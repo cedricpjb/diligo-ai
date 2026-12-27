@@ -90,14 +90,14 @@ export function DocumentSheet({
         tabIndex={0}
         role="region"
         aria-label={sheet ? `${title}: ${sheet.name}` : title}
-        className="sheet min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[3px] px-5 py-6 font-document text-base leading-[1.65] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-7"
+        className="sheet min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[2px] px-5 py-6 text-[15px] leading-[1.65] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-7"
       >
         {!sheet || sheet.lines.length === 0 ? (
-          <p className="font-sans text-sm text-ink-soft">No passage from the proof was used.</p>
+          <p className="text-sm text-ink-soft">No passage from the proof was used.</p>
         ) : (
           <>
             {sheet.excerptOnly && (
-              <p className="mb-5 border-b border-paper-line pb-3 font-sans text-[13px] leading-snug text-ink-soft">
+              <p className="mb-5 border-b border-paper-line pb-3 text-[13px] leading-snug text-ink-soft">
                 Only the passages that were quoted. The full text of this file is not kept in the browser.
               </p>
             )}
@@ -151,7 +151,7 @@ function markProps(ids: string[], label: string, { findings, selectedId, onSelec
 function SheetLine({ line, ...marks }: { line: Line } & MarkProps) {
   if (line.kind === "gap") {
     return (
-      <p className="my-4 border-y border-paper-line py-1.5 text-center font-sans text-xs text-ink-soft">
+      <p className="my-4 border-y border-paper-line py-1.5 text-center text-xs text-ink-soft">
         {line.count} {line.count === 1 ? "line" : "lines"} not quoted by any finding
       </p>
     )
@@ -169,13 +169,13 @@ function SheetLine({ line, ...marks }: { line: Line } & MarkProps) {
       <>
         <span className="min-w-0 flex-1">
           {label}
-          {tag && <span className="block font-sans text-[13px] leading-snug font-semibold text-ink">{tag}</span>}
+          {tag && <span className="block text-[13px] leading-snug font-semibold text-ink">{tag}</span>}
         </span>
         {values.map((value, index) => (
           <span
             key={index}
             className={cn(
-              "w-[4.6rem] shrink-0 self-start text-right tabular-nums sm:w-24",
+              "w-[4.6rem] shrink-0 num self-start text-right text-sm sm:w-24",
               checked === index + 1 && "cell-checked",
               asked === index + 1 && "cell-asked"
             )}
@@ -202,7 +202,7 @@ function SheetLine({ line, ...marks }: { line: Line } & MarkProps) {
   return (
     <div className="mb-3.5 [overflow-wrap:anywhere]">
       {(line.speaker || line.time !== undefined) && (
-        <p className="font-sans text-[13px] leading-snug font-semibold text-ink-soft">
+        <p className="text-[13px] leading-snug font-semibold text-ink-soft">
           {line.speaker}
           {line.time !== undefined && (
             <span className="ml-2 font-normal tabular-nums">{formatTimestamp(line.time)}</span>

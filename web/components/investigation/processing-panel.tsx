@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Loader2, Minus } from "lucide-react"
+import { Check, Minus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -113,8 +113,8 @@ function StepIcon({ state }: { state: StepState }) {
   }
   if (state === "active") {
     return (
-      <span aria-hidden className={cn(base, "text-brand")}>
-        <Loader2 className="size-4 animate-spin" />
+      <span aria-hidden className={cn(base, "border-2 border-foreground")}>
+        <span className="size-2 rounded-full bg-foreground" />
       </span>
     )
   }

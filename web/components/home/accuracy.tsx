@@ -3,9 +3,9 @@ import evalResults from "@/lib/eval-results.json"
 type Score = typeof evalResults.engine
 
 const OUTCOMES = [
-  { key: "right", label: "Right", color: "var(--status-yes)" },
-  { key: "sent", label: "Sent to a person", color: "var(--status-review)" },
-  { key: "wrong", label: "Wrong", color: "var(--status-no)" },
+  { key: "right", label: "Right", color: "var(--fill-yes)" },
+  { key: "sent", label: "Sent to a person", color: "var(--fill-review)" },
+  { key: "wrong", label: "Wrong", color: "var(--fill-no)" },
 ] as const
 
 const outcomes = (score: Score) => ({
@@ -44,7 +44,7 @@ export function Accuracy() {
                   >
                     <div className="h-7 rounded-[2px]" style={{ background: color }} />
                     <span className="text-sm leading-snug">
-                      <span className="font-semibold tabular-nums">{counts[key]}</span> {label.toLowerCase()}
+                      <span className="num font-semibold">{counts[key]}</span> {label.toLowerCase()}
                     </span>
                   </div>
                 ))}
@@ -69,12 +69,12 @@ export function Accuracy() {
             <th scope="col" className="py-2 pl-3 text-right font-semibold">Lookup</th>
           </tr>
         </thead>
-        <tbody className="tabular-nums">
+        <tbody>
           {categories.map((category) => (
             <tr key={category.name} className="border-b">
               <th scope="row" className="py-2 pr-3 text-left font-normal">{category.name}</th>
-              <td className="px-3 py-2 text-right">{category.correct} of {category.cases}</td>
-              <td className="py-2 pl-3 text-right text-muted-foreground">{category.lookupCorrect} of {category.cases}</td>
+              <td className="num px-3 py-2 text-right">{category.correct} of {category.cases}</td>
+              <td className="num py-2 pl-3 text-right text-muted-foreground">{category.lookupCorrect} of {category.cases}</td>
             </tr>
           ))}
         </tbody>

@@ -46,7 +46,7 @@ export function FindingPanel({ finding, position, total, review, showMocked, onS
       </div>
 
       <div className="flex flex-col gap-5 lg:pt-3">
-        <div className="flex flex-col items-start gap-3">
+        <div key={finding.id} className="verdict-in flex flex-col items-start gap-3">
           <div className="flex flex-wrap gap-2">
             <DecisionBadge decision={finding.decision} />
             {finding.mocked && showMocked && <MockedBadge />}
@@ -92,22 +92,22 @@ function Subtraction({ finding }: { finding: Finding }) {
   if (!claimed) return <span data-anchor="both" className="h-px w-full bg-border" />
 
   return (
-    <dl className="flex flex-col text-sm tabular-nums">
+    <dl className="flex flex-col text-sm">
       <div data-anchor="claim" className="flex items-baseline justify-between gap-3 py-1.5">
         <dt className="text-muted-foreground">They said</dt>
-        <dd className="text-base">{claimed}</dd>
+        <dd className="num text-base">{claimed}</dd>
       </div>
       <div data-anchor="proof" className="flex items-baseline justify-between gap-3 py-1.5">
         <dt className="text-muted-foreground">Document shows</dt>
-        <dd className={proof ? "text-base" : "text-muted-foreground"}>{proof ?? "Nothing to compare"}</dd>
+        <dd className={proof ? "num text-base" : "text-muted-foreground"}>{proof ?? "Nothing to compare"}</dd>
       </div>
       {gap && (
         <div className="mt-1 border-t border-foreground/50 pt-2.5">
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-muted-foreground">{finding.decision === "YES" ? "Difference" : "Gap"}</dt>
-            <dd className="text-2xl leading-none font-bold tracking-tight">{gap}</dd>
+            <dd className="num text-2xl leading-none font-bold">{gap}</dd>
           </div>
-          <p className="mt-1.5 text-right text-muted-foreground">{formatPct(finding.gap_pct)} of the claimed amount</p>
+          <p className="mt-1.5 text-right text-muted-foreground"><span className="num">{formatPct(finding.gap_pct)}</span> of the claimed amount</p>
         </div>
       )}
     </dl>

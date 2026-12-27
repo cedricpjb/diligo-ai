@@ -59,7 +59,7 @@ export function Threads({ selectedId, documentKey }: ThreadsProps) {
       {/* Keyed by finding, so each new selection draws its line once. */}
       <g key={selectedId} fill="none" stroke="var(--brand)" strokeWidth="2" strokeLinecap="round">
         <path ref={claimRef} pathLength={1} className="thread-in" />
-        <path ref={proofRef} pathLength={1} className="thread-in [animation-delay:160ms]" />
+        <path ref={proofRef} pathLength={1} className="thread-in" />
       </g>
     </svg>
   )

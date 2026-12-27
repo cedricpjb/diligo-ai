@@ -1,15 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/instrument-sans";
-@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Sans is Diligo speaking. Serif is always text copied from a document (docs/DESIGN.md). */
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-document: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  /* Inter for words, JetBrains Mono for figures (docs/DESIGN.md). */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-heading: var(--font-sans);
 
   --color-background: var(--background);
@@ -50,41 +50,47 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-/* A dark desk with white documents on it (docs/DESIGN.md). */
+/* A near-black desk with white documents on it (docs/DESIGN.md). */
 :root {
-  --background: #0b1220;
-  --foreground: #eef2f7;
-  --surface: #121b2c;
-  --surface-raised: #1a2539;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #18181b;
+  --surface-raised: #27272a;
   --brand: #f97316;
 
-  --status-yes: #4fc985;
-  --status-no: #ff7a6e;
-  --status-review: #f2bd4b;
+  /* Verdicts as text. #dc2626 is too dark to read on near-black (4.1:1), and #d97706 is too close to the accent. */
+  --status-yes: #22c55e;
+  --status-no: #f87171;
+  --status-review: #fbbf24;
+  /* Verdicts as solid shapes: chart bars and underlines. */
+  --fill-yes: #16a34a;
+  --fill-no: #dc2626;
+  --fill-review: #d97706;
 
-  --paper: #fbfcfe;
-  --paper-line: #dbe2eb;
-  --ink: #17202e;
-  --ink-soft: #566377;
+  --paper: #fafafa;
+  --paper-line: #e4e4e7;
+  --ink: #18181b;
+  --ink-soft: #52525b;
 
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--surface);
   --popover-foreground: var(--foreground);
-  --primary: var(--brand);
-  --primary-foreground: #0b1220;
+  /* Buttons stay neutral: the accent belongs to the selected claim and its line. */
+  --primary: var(--foreground);
+  --primary-foreground: #09090b;
   --secondary: rgba(255, 255, 255, 0.06);
   --secondary-foreground: var(--foreground);
   --muted: rgba(255, 255, 255, 0.05);
-  --muted-foreground: #a3afc0;
+  --muted-foreground: #a1a1aa;
   --accent: rgba(255, 255, 255, 0.06);
   --accent-foreground: var(--foreground);
   /* Form and request errors. Kept apart from the NO finding red. */
   --destructive: #ff8f8f;
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.16);
-  --ring: var(--brand);
-  --radius: 0.5rem;
+  --ring: var(--foreground);
+  --radius: 0.375rem;
 
   color-scheme: dark;
 }
@@ -111,19 +117,27 @@
     @apply bg-background text-foreground;
   }
   ::selection {
-    background: rgba(249, 115, 22, 0.35);
+    background: rgba(255, 255, 255, 0.25);
   }
 }
 
 /* A document on the desk. Verdict colours have darker steps here so they read on white. */
 @layer components {
+  /* A figure. Mono so that digits, commas and signs line up from row to row. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
   .sheet {
-    --status-yes: #14713f;
-    --status-no: #bd2a1c;
-    --status-review: #855800;
-    --tint-yes: #e2f3e9;
-    --tint-no: #fde8e4;
-    --tint-review: #fbf0d2;
+    --status-yes: #15803d;
+    --status-no: #b91c1c;
+    --status-review: #92400e;
+    --tint-yes: #dcfce7;
+    --tint-no: #fee2e2;
+    --tint-review: #fef3c7;
+    --ring: var(--brand);
     color-scheme: light;
     background: var(--paper);
     color: var(--ink);
@@ -140,15 +154,15 @@
   }
   .mark[data-decision="YES"] {
     background: var(--tint-yes);
-    box-shadow: inset 0 -2px 0 var(--status-yes);
+    box-shadow: inset 0 -2px 0 var(--fill-yes);
   }
   .mark[data-decision="NO"] {
     background: var(--tint-no);
-    box-shadow: inset 0 -2px 0 var(--status-no);
+    box-shadow: inset 0 -2px 0 var(--fill-no);
   }
   .mark[data-decision="NEEDS_REVIEW"] {
     background: var(--tint-review);
-    box-shadow: inset 0 -2px 0 var(--status-review);
+    box-shadow: inset 0 -2px 0 var(--fill-review);
   }
   .mark:hover,
   .mark:focus-visible {
@@ -167,7 +181,7 @@
     box-shadow: 0 0 0 2px var(--brand);
   }
   .mark-review-row {
-    background: #eef1f6;
+    background: #f0f0f1;
   }
   .cell-checked,
   .cell-asked {
@@ -197,7 +211,17 @@
 
 .thread-in {
   stroke-dasharray: 1;
-  animation: thread-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: thread-in 200ms ease both;
+}
+
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.verdict-in {
+  animation: verdict-in 150ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

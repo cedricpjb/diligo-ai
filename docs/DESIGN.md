@@ -16,48 +16,64 @@ figure the answer was checked against. The figure that was asked for gets a dash
 distance between the two is the point of the screen. The thread means "this is where it came from", never "this is right",
 so a true number that answers the wrong question is not marked red on the document.
 
-A dark desk with white documents on it. Anything white is a document, or a place to put one.
+A near-black desk with white documents on it. Anything white and large is a document, or a place to put one.
+
+It should feel like a tool for people who check numbers for a living: quiet, credible, fast. Two references guide it.
+Koyfin, for how a dense financial tool behaves. DIXI's
+[10 rules for investment dashboards](https://www.dixi.agency/blog/investment-dashboard-design), for how data is ranked
+and shown. Borrow how they work, not their colors, logos or layouts.
 
 ## Color
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `background` | `#0B1220` (deep navy) | The desk |
-| `surface` | `#121B2C` | Panels on the desk, used rarely |
-| `foreground` | `#EEF2F7` | Text on the desk |
-| `muted-foreground` | `#A3AFC0` | Secondary text on the desk |
-| `paper` | `#FBFCFE` | Documents and drop areas |
-| `ink` | `#17202E` | Text on paper |
-| `ink-soft` | `#566377` | Speaker names and notes on paper |
-| `brand` | `#F97316` (orange) | The thread, the selected passage, the main button, focus rings. Nothing else. |
+| `background` | `#09090B` (near black) | The desk |
+| `surface` | `#18181B` | Panels on the desk, used rarely |
+| `surface-raised` | `#27272A` | A panel under the pointer |
+| `foreground` | `#FAFAFA` | Text on the desk, the main button, focus rings |
+| `muted-foreground` | `#A1A1AA` | Secondary text on the desk |
+| `paper` | `#FAFAFA` | Documents and drop areas |
+| `ink` | `#18181B` | Text on paper |
+| `ink-soft` | `#52525B` | Speaker names and notes on paper |
+| `brand` | `#F97316` (orange) | The selected claim, its evidence and the line between them. Nothing else. |
 
-## Status colors
+## Verdict colors
 
-Status colors appear only on findings and on the accuracy chart. Each has a darker step for paper.
+They appear only on verdicts and on the accuracy chart, always with the word and an icon. Never color alone.
 
-| Decision | Label shown | On the desk | On paper |
+| Decision | Solid shapes | Text on the desk | Text on paper |
 | --- | --- | --- | --- |
-| `YES` | YES | `#4FC985` | `#14713F` |
-| `NO` | NO | `#FF7A6E` | `#BD2A1C` |
-| `NEEDS_REVIEW` | NEEDS REVIEW | `#F2BD4B` | `#855800` |
+| `YES` | `#16A34A` | `#22C55E` | `#15803D` |
+| `NO` | `#DC2626` | `#F87171` | `#B91C1C` |
+| `NEEDS_REVIEW` | `#D97706` | `#FBBF24` | `#92400E` |
 
-Always give the answer in words too. Never use color alone.
+Text needs its own steps. `#DC2626` on near black is 4.1 to 1, below the 4.5 to 1 that text must reach, and `#D97706`
+is too close to the orange of a selected claim.
 
 ## Type
 
-- **Instrument Sans** is Diligo speaking: headings, labels, explanations.
-- **Source Serif 4** is only ever text copied from a document. If it is serif, someone else wrote it.
-- Tabular numbers for money.
+- **Inter** for words.
+- **JetBrains Mono** for figures, with the `num` class. Digits, commas and signs line up from row to row.
 - Both fonts are bundled, so nothing is fetched from another site.
+
+## Numbers
+
+- Right-aligned in tables, with one decimal style per column.
+- The dollar gap is the strongest number in a claim. The figures behind it are quieter.
+- A short amount such as `-$3.5M` may lead, but the exact amount is always on the same screen.
+- A missing figure says so in words. It is never shown as 0.
+- Every figure shows which document it came from.
 
 ## Motion
 
-- The thread draws itself once when a claim is selected. That is the one animated moment.
-- Nothing moves on page load or on scroll. Reduced motion is respected.
+- The line between a claim and its evidence draws in 200 ms. A new verdict fades in over 150 ms. That is all.
+- Nothing moves on page load or on scroll. No spinners and no skeleton screens: say what is happening in words.
+- Reduced motion is respected.
 
 ## Avoid
 
 - A second way to mark evidence. There is the thread, the ring and the dashed outline, and that is all.
 - Boxes around things that are not documents.
 - A row of identical stat cards.
-- Gradients, glass and decoration that does not help the analyst.
+- Gradients, glass, illustration, emoji and decoration that does not help the analyst.
+- Animation libraries: GSAP, Motion, Magic UI, Three.js and p5.js.

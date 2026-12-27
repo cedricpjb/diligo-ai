@@ -1,3 +1,4 @@
+import type { Review } from './review.js';
 export type Metric = 'revenue' | 'cash' | 'debt';
 export type Decision = 'YES' | 'NO' | 'NEEDS_REVIEW';
 export interface Segment {
@@ -37,4 +38,6 @@ export interface CheckResponse {
   company: string; period: string; findings: Finding[];
   sources: { name: string; type: 'upload' | 'sec'; date: string | null; url: string | null }[];
   transcript: { segments: Segment[] } | null;
+  // Present only when the request asked for a review.
+  review?: Review;
 }

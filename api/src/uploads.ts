@@ -1,8 +1,24 @@
 import type { SourceText } from './types.js';
 import type { Transcriber } from './transcribe.js';
+import { reviewRequestSchema, type ReviewRequest } from './review.js';
 export class BadInput extends Error {}
 const TEXT_LIMIT = 1000000;
 const FILE_LIMIT = 15 * 1024 * 1024;
+const REQUEST_LIMIT = 16384;
+// Says which field is wrong and what it accepts. Never repeats what was sent.
+function parseRequest(value: string): ReviewRequest {
+  if (value.length > REQUEST_LIMIT) throw new BadInput('request is too long.');
+  let data: unknown;
+  try { data = JSON.parse(value); } catch { throw new BadInput('request must be valid JSON.'); }
+  const parsed = reviewRequestSchema.safeParse(data);
+  if (parsed.success) return parsed.data;
+  const issue = parsed.error.issues[0]!;
+  const path = issue.path.reduce<string>((text, part) => typeof part === 'number' ? `${text}[${part}]` : `${text}.${String(part)}`, 'request');
+  if (issue.code === 'unrecognized_keys') throw new BadInput(`${path} has an unsupported field.`);
+  const accepts: Record<string, string> = { version: 'must be 1', facts: 'must list 1 to 10 facts with unique ids', id: 'must be 1 to 32 letters, digits, - or _',
+    issuer: 'must be 1 to 128 characters', metric: 'must be revenue', period: 'must look like 2024-Q4', basis: 'must be reported or managed', scope: 'must be firmwide' };
+  throw new BadInput(`${path} ${accepts[String(issue.path[issue.path.length - 1])] ?? 'is not valid'}.`);
+}
 function checkedText(text: string): string {
   if (!text.trim() || text.length > TEXT_LIMIT || text.includes('\0')) throw new BadInput('Upload must contain readable text within the size limit.');
   return text;
@@ -28,14 +44,16 @@ export async function parseUploads(form: FormData, transcriber: Transcriber, sav
   const claims: SourceText[] = []; const proofs: SourceText[] = [];
   const names = new Set<string>();
   let ticker: string | undefined;
+  let request: ReviewRequest | undefined;
   let files = 0;
   const entries = [...form.entries()];
   // Validate the entire envelope before invoking any paid service.
   for (const [field, value] of entries) {
-    if (field === 'claims_text' || field === 'ticker') {
+    if (field === 'claims_text' || field === 'ticker' || field === 'request') {
       if (typeof value !== 'string' || form.getAll(field).length !== 1) throw new BadInput('Text fields must be single strings.');
       if (field === 'claims_text' && value.trim()) checkedText(value);
       if (field === 'ticker' && value.length > 128) throw new BadInput('Ticker is too long.');
+      if (field === 'request') request = parseRequest(value);
     } else {
       const extension = allowed[field];
       if (!extension || typeof value === 'string') throw new BadInput('Unexpected upload field.');
@@ -70,5 +88,5 @@ export async function parseUploads(form: FormData, transcriber: Transcriber, sav
     claims.push({ name: file.name, text, segments: result.segments, wordTimings: result.wordTimings,
       audioFileId, mocked: result.mocked });
   }
-  return { claims, proofs, ticker };
+  return { claims, proofs, ticker, ...(request ? { request } : {}) };
 }

@@ -13,7 +13,8 @@ export const claimSchema = z.discriminatedUnion('type', [
 ]);
 // Validate the envelope separately so one malformed claim cannot discard its neighbours.
 export const claimsSchema = z.object({ claims: z.array(z.unknown()).max(300) });
-export interface Extraction { claims: Claim[]; mocked: boolean }
+// `note` lets a review tell a short draft from one that was only partly read. Absent when the model was not used at all.
+export interface Extraction { claims: Claim[]; mocked: boolean; note?: ExtractionNote }
 export type ClaimExtractor = (source: SourceText) => Promise<Extraction>;
 // Long documents are read in chunks: one call per ~6,000 characters with a modest output limit, so no single answer
 // runs into the output limit or the time limit. Quotes are still verified against the full source.
@@ -251,8 +252,9 @@ export function createClaimExtractor(claude: Claude, log: (note: ExtractionNote)
       claims.push(claim);
     }
     }
-    log({ ...note, dropped_claims: dropped, kept_claims: claims.length });
-    return { claims, mocked: false };
+    const final = { ...note, dropped_claims: dropped, kept_claims: claims.length };
+    log(final);
+    return { claims, mocked: false, note: final };
   };
 }
 

@@ -73,15 +73,32 @@ contracts, forecasts, planted instructions, an invented quote, and the wrong com
 
 | | Right | Sent to a person | Wrong NO | Wrong YES |
 | --- | --- | --- | --- | --- |
-| **Diligo** | **34 of 45** | 6 | 1 | **4** |
+| **Diligo** | **39 of 45** | 6 | 0 | **0** |
+| Diligo before the fix described below | 34 of 45 | 6 | 1 | 4 |
 | Plain number lookup | 24 of 45 | 0 | 3 | 18 |
 
 A wrong YES is the expensive mistake in diligence, so that is the number to watch. The first 40 cases showed none. Later
-probing found four, all of one kind: a real figure that belongs to another company or another accounting basis. They are
-in the suite now, failing, until the engine handles them.
+probing found four, all of one kind: a real figure that belongs to another company or another accounting basis. They
+became permanent cases first, and the engine was fixed after. There are surely more kinds that nobody has tried yet.
 
 The cases are short and written for this project. They score the decisions, not how well Claude pulls claims out of a long
 call.
+
+## Right number, wrong question
+
+A claim can be backed by the filing and still not answer what was asked. JPMorgan Chase's Q4 2024 release gives two valid
+net revenue figures: $42.768 billion reported, and $43.738 billion managed. Ask for the first, get the second, and every
+citation checks out.
+
+Send a question with the check (`request` in [`docs/API.md`](docs/API.md)) and Diligo reviews the whole draft: does the
+proof support each claim, does one of them answer the question, and was anything skipped? It answers pass, revise or review,
+with a suggested figure quoted from the proof. This part has no screen yet. To see it:
+
+```bash
+cd api && npm ci && npm run build && cd ..
+node evals/request/run.mjs --case managed-for-reported    # one full review
+node evals/request/run.mjs                                # all 25 cases
+```
 
 ## Mock mode: no API keys needed
 
@@ -133,9 +150,10 @@ sees the keys. Optional settings are in [`api/README.md`](api/README.md).
 ## Tests
 
 ```sh
-cd api && npm test                              # 127 tests
+cd api && npm test                              # 159 tests
 cd web && npm test && npm run lint              # frontend checks
 cd web && npm run typecheck
+node evals/request/run.mjs                      # the 25 question cases
 node evals/run.mjs                              # the 45 labelled cases (build api/ first)
 node demo/build.mjs --check                     # the demo still matches the engine
 ```

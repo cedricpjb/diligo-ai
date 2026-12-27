@@ -120,15 +120,17 @@ export default function HomePage() {
       <section className={`${SECTION} pt-24 sm:pt-32`}>
         <h2 className={H2}>
           {engine.falseYes === 0
-            ? `In ${cases} test cases, it never backed a claim it should not have`
+            ? `${engine.correct} of ${cases} test cases right, and no claim wrongly backed`
             : `In ${cases} test cases, it wrongly backed ${engine.falseYes}`}
         </h2>
         <p className={LEAD}>
           In diligence, a false YES is the expensive mistake. A plain number lookup made {lookup.falseYes} of them on the
           same cases.{" "}
-          {engine.falseYes > 0 &&
-            "Diligo’s come from two things it does not check yet: which company a figure belongs to, and which accounting basis it is on. "}
-          Of its {cases - engine.correct} misses, {engine.sentToReview} went to a person.
+          An earlier Diligo made four: real figures for the wrong company or accounting basis. Each one is now a permanent
+          test.{" "}
+          {engine.sentToReview === cases - engine.correct
+            ? `All ${engine.sentToReview} of today’s misses went to a person.`
+            : `Of its ${cases - engine.correct} misses today, ${engine.sentToReview} went to a person.`}
         </p>
         <div className="mt-10">
           <Accuracy />

@@ -1,11 +1,14 @@
 import { contractRows, extractClaims, isMetric, sameContractPeriod, samePeriod } from './extract.js';
-import { abs, compareMoney, containsMoney, decimal, roundTo } from './money.js';
-import { amountContext, comparePercent, currencyOf, hasScaledAmount, filingFigures, forwardLooking, percentClaim, scopeFigures, withoutSections, proofFigures, type Figure } from './filing.js';
+import { abs, AMOUNT_PATTERN, compareMoney, containsMoney, decimal, roundTo } from './money.js';
+import { amountContext, comparePercent, currencyOf, hasScaledAmount, filingFigures, forwardLooking, namedSections, percentClaim, scopeFigures, withoutSections, proofFigures, type Figure } from './filing.js';
 import { validProbability, type Jev } from './jev.js';
 import type { CheckResponse, Claim, Decision, Finding, Money, SourceText } from './types.js';
 import { createClaude, explainFinding, type Claude } from './claude.js';
 import { createClaimExtractor, type ClaimExtractor } from './extract.js';
 import { checkableClaim, completeAssertion, concreteAssertion } from './quality.js';
+import { mentionsCompany, statedBasis, statedCompany, type Basis } from './stated.js';
+import { reviewAnswer, type ClaimFacts, type ExtractionHealth, type ReviewRequest } from './review.js';
+import type { Extraction } from './extract.js';
 
 export interface Thresholds { yes: number; no: number }
 export const DEFAULT_THRESHOLDS: Thresholds = { yes: 0.8, no: 0.2 };
@@ -49,6 +52,8 @@ const CHANGE_CLAIM = 'This claim states a change (up or down, year-on-year), not
 const OTHER_SECTION = 'The claimed amount matches this metric in a different section of the proof (for example a segment), and the claim does not say which section it means, so it needs review.';
 const ONLY_OTHER_SECTION = 'The only matching amounts for this metric and period are in a different section of the proof (for example a segment table) than the claim names, so they were not used.';
 const BASIS_MISMATCH = 'The only matching amounts for this metric and period are on a different reporting basis (managed versus reported) than the claim names, so they were not used.';
+const BASIS_UNLABELLED = 'The claim names a reporting basis (reported or managed), but the matching passage does not say which basis its amount is on, so it needs review.';
+const OTHER_COMPANY = 'The claim names a company that the matching document never mentions, so its figures were not used.';
 const UNREADABLE_AMOUNT = 'The amount could not be read safely as US dollars, so it needs review.';
 const EXPLANATION_CONCURRENCY = 3;
 function fixedExplanation(finding: Finding): string {
@@ -72,6 +77,25 @@ function textEvidence(claim: Claim, sources: SourceText[]): { source: SourceText
     .filter(candidate => candidate.relevant).sort((left, right) => right.score - left.score);
   if (!candidates.length || (candidates[1]?.score === candidates[0]!.score && candidates[1].quote !== candidates[0]!.quote)) return null;
   return candidates[0]!;
+}
+// "reported" at the very start of a quote is a label or a verb depending on the word before it in the draft.
+function claimBasis(claim: Claim): Basis | null {
+  const lineStart = claim.offset === undefined ? 0 : claim.source.text.lastIndexOf('\n', claim.offset - 1) + 1;
+  const lead = claim.offset === undefined ? '' : claim.source.text.slice(lineStart, claim.offset);
+  return statedBasis(lead + claim.quote, lead.length);
+}
+// Dollar amounts in the claim documents that no claim checks. A sentence with two amounts needs a claim for each.
+function uncheckedAmounts(sources: SourceText[], claims: Claim[]): number {
+  return sources.reduce((total, source) => total + [...source.text.matchAll(new RegExp(AMOUNT_PATTERN, 'gi'))].filter(match => containsMoney(match[0])
+    && !claims.some(claim => claim.source === source && claim.offset !== undefined && claim.offset <= match.index
+      && match.index + match[0].length <= claim.offset + claim.quote.length
+      && (claim.amountIndex === undefined || claim.offset + claim.amountIndex === match.index))).length, 0);
+}
+function extractionHealth(extractions: Extraction[], sources: SourceText[], claims: Claim[]): ExtractionHealth {
+  const sum = (count: (extraction: Extraction) => number | undefined) => extractions.reduce((total, extraction) => total + (count(extraction) ?? 0), 0);
+  return { mode: extractions.some(extraction => extraction.mocked) || claims.some(claim => claim.mocked) ? 'fallback' : 'claude',
+    returned: sum(e => e.note?.claims_returned), dropped: sum(e => e.note?.dropped_claims), failed_chunks: sum(e => e.note?.failed_chunks),
+    unreadable: sum(e => (e.note?.invalid_claims ?? 0) + (e.note?.capped ?? 0)), unchecked_amounts: uncheckedAmounts(sources, claims) };
 }
 export function rankFindings(items: Ranked[]): Finding[] {
   const order = { NO: 0, NEEDS_REVIEW: 1, YES: 2 };
@@ -122,7 +146,7 @@ function baseFinding(claim: Claim, id: string): Finding {
   };
 }
 export async function checkClaims(claimSources: SourceText[], proofSources: SourceText[], jev: Jev,
-  options: { ticker?: string; thresholds?: Thresholds; extract?: typeof extractClaims; extractor?: ClaimExtractor; claude?: Claude;
+  options: { ticker?: string; request?: ReviewRequest; thresholds?: Thresholds; extract?: typeof extractClaims; extractor?: ClaimExtractor; claude?: Claude;
     // Test seam: which evidence paths feed the checks (both by default). Both go through the same validation.
     evidence?: { legacy?: boolean; filing?: boolean }; diagnostics?: (counts: Record<string, number>) => void } = {}): Promise<CheckResponse> {
   const thresholds = options.thresholds ?? DEFAULT_THRESHOLDS;
@@ -138,6 +162,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
   const register = proofSources.flatMap(contractRows);
   const ranked: Ranked[] = [];
   const explanations: Finding[] = [];
+  const facts: ClaimFacts[] = [];
   const counts = new Map<string, number>();
   const reasons = new Map<string, number>();
   const note = (code: string) => reasons.set(code, (reasons.get(code) ?? 0) + 1);
@@ -146,12 +171,16 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
     counts.set(claim.metric, count);
     const finding = baseFinding(claim, `f-${claim.metric}${count > 1 ? `-${count}` : ''}`);
     finding.mocked = claim.mocked === true || claim.source.mocked;
+    const percentKey = claim.metric === 'text' ? percentClaim(claim.quote) : null;
+    const stated: ClaimFacts = { finding, metric: isMetric(claim.metric) ? claim.metric : percentKey && !percentKey.ambiguous ? percentKey.context.key : null,
+      company: statedCompany(claim.quote), period: claim.period, basis: claimBasis(claim), segment: namedSections(figures, claim.quote)[0] ?? null, evidence: null };
+    facts.push(stated);
     let locked = false; // A fixed reason the explainer must not replace.
     const lock = (reason: string, action = 'Obtain matching source evidence and review the claim.') => {
       review(finding, reason); finding.next_action = action; locked = true;
       const code = reason === SUBJECTIVE ? 'subjective' : reason === UNMATCHED ? 'metric_period_missing'
         : reason === ONLY_OTHER_SECTION || reason === OTHER_SECTION ? 'section_mismatch'
-        : reason === BASIS_MISMATCH ? 'basis_mismatch' : reason === NOT_USD ? 'currency_ambiguous'
+        : reason === BASIS_MISMATCH ? 'basis_mismatch' : reason === BASIS_UNLABELLED ? 'basis_unlabelled' : reason === OTHER_COMPANY ? 'other_company' : reason === NOT_USD ? 'currency_ambiguous'
         : reason === UNCLEAR_UNIT ? 'unit_ambiguous' : reason === UNREADABLE_AMOUNT ? 'claim_amount_unreadable'
         : reason === CHANGE_CLAIM ? 'change_claim' : reason === UNPARSED_SCALE ? 'scale_unparsed'
         : reason.includes(FORWARD_LOOKING) ? 'forward_looking' : 'other_review';
@@ -166,6 +195,9 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
     } else if (isMetric(claim.metric) || claim.metric === 'other-money') {
       const context = claim.amountIndex === undefined ? null : amountContext(claim.quote, claim.amountIndex);
       const key = isMetric(claim.metric) ? claim.metric : context?.key ? withoutSections(context.key, figures) || null : null;
+      stated.metric = key;
+      // A change ("up $114 million") says nothing about the level that was asked for.
+      if (context?.change) stated.metric = null;
       if (!claim.money) lock(UNREADABLE_AMOUNT);
       else if (claim.period === 'AMBIGUOUS') lock('The claim period could not be determined unambiguously, so it needs review.');
       else if (context?.change) lock(CHANGE_CLAIM);
@@ -174,17 +206,23 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
         // pass through the same checks below (metric and period, section, reporting basis, currency per section, unit).
         const usable = key !== null;
         // "Net revenue - managed" and "- reported" are one metric on two bases: a claim that names a basis uses it.
-        const basis = /\bmanaged\b/i.test(claim.quote) ? 'managed' : /\breported\b/i.test(claim.quote) ? 'reported' : null;
+        const basis = stated.basis;
         const scope = scopeFigures(figures, claim.quote);
         const sameMetric = (f: Figure) => f.money !== null && f.key === key && samePeriod(f.period, claim.period);
         const metricAll = usable ? figures.filter(sameMetric) : [];
         const inScope = metricAll.filter(f => scope.includes(f));
-        const found = inScope.filter(f => !basis || !f.basis || f.basis === basis);
+        const labelled = inScope.filter(f => basis !== null && f.basis === basis);
+        // A figure with no basis is used for a claim that names one only when no labelled figure exists, and then only for review.
+        const found = labelled.length ? labelled : inScope.filter(f => !basis || !f.basis);
         // A proof amount is compared with a USD claim only when it is clearly USD and its unit is clear.
         const foreign = found.some(f => f.currency !== 'USD');
         const unclear = found.find(f => f.unitUnclear);
         if (foreign) { lock(NOT_USD); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue; }
         if (unclear) { lock(UNCLEAR_UNIT); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue; }
+        if (basis && found.length && !labelled.length) { lock(BASIS_UNLABELLED); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue; }
+        if (stated.company && found.length && !found.some(f => mentionsCompany(`${f.source.name}\n${f.source.text}`, stated.company!))) {
+          lock(OTHER_COMPANY); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue;
+        }
         const candidates = found.map(f => ({ money: f.money!, quote: f.quote, source: f.source, basis: f.basis }));
         // Most precise figure first. A rounded headline ("$14.4 billion") agrees with an exact table cell (14,393 million)
         // when the exact figure rounds to it; anything else is a genuine conflict.
@@ -212,6 +250,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
             const { matches: _unused, ...amounts } = compareMoney(claim.money, proof.money);
             Object.assign(finding, amounts);
             finding.proof_source = { name: proof.source.name, quote: proof.quote, url: null };
+            stated.evidence = { period: claim.period, basis: proof.basis };
             setDecision(finding, supported ? 'YES' : 'NO');
             note(supported ? 'money_match' : 'money_mismatch');
             finding.explanation = supported ? 'The proof amount matches the claim at its stated precision.' : 'The proof amount differs from the claim after normalizing units and periods.';
@@ -260,6 +299,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
           : scopeFigures(figures, claim.quote).filter(f => f.percent && f.key === withoutSections(percent.context.key!, figures) && samePeriod(f.period, claim.period));
         if (!percent.ambiguous && percent.context.change) lock(CHANGE_CLAIM);
         else if (!matches.length) lock(UNMATCHED);
+        else if (stated.company && !matches.some(f => mentionsCompany(`${f.source.name}\n${f.source.text}`, stated.company!))) lock(OTHER_COMPANY);
         else if (matches.some(f => roundTo(matches[0]!.percent!.value, f.percent!.quantum) !== f.percent!.value)) review(finding, 'Matching proof documents contain conflicting percentages.');
         else if (!percent.ambiguous) {
           const proof = matches[0]!;
@@ -315,5 +355,6 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
   const audio = claimSources.filter(s => s.segments !== undefined);
   return { company: company ?? options.ticker ?? 'Unknown company', period: periods.length === 1 ? periods[0]! : periods.length ? 'Multiple periods' : 'Unknown period',
     findings: rankFindings(ranked), sources: all.map(s => ({ name: s.name, type: 'upload', date: null, url: null })),
-    transcript: audio.length ? { segments: audio.flatMap(s => s.segments!) } : null };
+    transcript: audio.length ? { segments: audio.flatMap(s => s.segments!) } : null,
+    ...(options.request ? { review: reviewAnswer(options.request, facts, figures, proofSources, extractionHealth(extractions, claimSources, claims)) } : {}) };
 }

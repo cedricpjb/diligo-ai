@@ -17,6 +17,7 @@ Checks management claims against proof documents and returns one finding per cla
 | `claims_audio` | file, repeatable | see above | One or more audio files. Allowed types: `mp3`, `wav`, `m4a`.         |
 | `proof_files`  | file, repeatable | yes      | One or more files. Allowed types: `txt`, `pdf`, `csv`.                |
 | `ticker`       | string           | no       | Optional stock ticker.                                                |
+| `request`      | string (JSON)    | no       | The question the claims should answer. Adds `review` to the response. See Request-aware review. |
 
 Audio in `claims_audio` is transcribed by the backend with ElevenLabs speech-to-text. The transcript is treated as claim text.
 
@@ -73,7 +74,8 @@ and source name; the deterministic contract-status rule below is unchanged.
     "segments": [
       { "source": string, "start": number, "end": number, "speaker": string | null, "text": string }
     ]
-  } | null
+  } | null,
+  "review"?: Review // only when `request` was sent; see Request-aware review
 }
 ```
 
@@ -109,6 +111,88 @@ c. Only complete, concrete text assertions with a number, date, or named item or
 d. No matching evidence found: NEEDS_REVIEW, and Jev is not called.
 
 e. Jev never receives raw audio, PDFs or images. Only text.
+
+### Request-aware review
+
+A claim can be supported by its source and still answer the wrong question. When `request` is sent, the response also says
+whether the claims, taken together, answer it. Without `request`, nothing about the response changes. With it, `findings`
+are exactly what they would be without it: `decision` always means source support only.
+
+#### `request`
+
+```json
+{ "version": 1, "facts": [
+  { "id": "q1", "issuer": "JPMorgan Chase", "metric": "revenue", "period": "2024-Q4", "basis": "reported", "scope": "firmwide" }
+] }
+```
+
+- `facts`: 1 to 10, each with its own `id` (1 to 32 letters, digits, `-` or `_`).
+- `issuer`: the company asked about, up to 128 characters.
+- `metric`: only `revenue`. `scope`: only `firmwide`. `period`: a quarter, such as `2024-Q4`.
+- `basis`: `reported` (GAAP) or `managed` (non-GAAP). Optional. Leave it out when the question names none.
+- At most 16,384 characters. Unknown fields are rejected.
+
+#### `review`
+
+```ts
+{
+  "version": 1,
+  "action": "pass" | "revise" | "review",
+  "reasons": Reason[],              // sorted, empty on "pass"
+  "facts": [{
+    "id": string,
+    "status": "answered" | "contradicted" | "unclear" | "missing",
+    "answered_by": string[],        // finding ids
+    "closest_finding": string | null,
+    "suggestion": {                 // null when answered, or when the proof does not settle it
+      "amount_usd": string, "period": string, "basis": "reported" | "managed" | null,
+      "source": { "name": string, "quote": string }
+    } | null
+  }],
+  "claims": [{
+    "finding_id": string,
+    "stated": { "issuer": string | null, "metric": string | null, "period": string | null,
+                "basis": "reported" | "managed" | null, "segment": string | null },
+    "evidence": { "period": string | null, "basis": "reported" | "managed" | null } | null,
+    "fits": [{ "fact_id": string, "fit": "matches" | "unclear" | "different", "issues": Reason[] }]
+  }],
+  "extraction": { "mode": "claude" | "fallback", "returned": number, "dropped": number, "failed_chunks": number,
+                  "unreadable": number, "unchecked_amounts": number }
+}
+```
+
+`stated` is what the sentence itself says. `evidence` is what the matched passage says. They are reported separately, and
+the fit uses `stated` only: a basis is never worked out from whichever row equals the number.
+
+`action` belongs to the whole draft and follows the first rule that applies:
+
+1. Any claim is contradicted (`NO`): `revise`.
+2. The check is incomplete, any claim is `NEEDS_REVIEW`, or the question or a requested fact is unclear: `review`.
+3. A requested fact is missing: `revise`.
+4. Otherwise: `pass`. True claims that answer something else are allowed as context.
+
+A sentence that does not name a basis is always `unclear` when the question names one, even if its number is right.
+
+| Reason | Meaning |
+| --- | --- |
+| `BASIS_MISMATCH`, `PERIOD_MISMATCH`, `ISSUER_MISMATCH`, `SCOPE_MISMATCH`, `METRIC_MISMATCH` | The closest claim is about something else |
+| `BASIS_UNSTATED`, `PERIOD_UNSTATED` | The closest claim does not say |
+| `REQUIRED_FACT_MISSING`, `REQUIRED_FACT_UNCLEAR` | The question is not answered, or not clearly |
+| `CLAIM_CONTRADICTED`, `CLAIM_UNSETTLED` | A claim is `NO`, or `NEEDS_REVIEW` |
+| `REQUEST_BASIS_NEEDED` | The question names no basis and the proof has figures on both |
+| `ISSUER_NOT_IN_PROOF` | No proof document mentions the company asked about |
+| `QUOTE_DROPPED` | The model returned a quote that is not in the draft |
+| `AMOUNT_NOT_CHECKED` | The draft has a dollar amount that no claim covers |
+| `EXTRACTION_INCOMPLETE` | The model was unavailable, or part of its answer could not be read |
+| `NO_CLAIMS_CHECKED` | Nothing in the draft could be checked |
+
+`suggestion` is always a figure quoted from the proof. It is never applied automatically.
+
+Without an `ANTHROPIC_API_KEY`, `extraction.mode` is `fallback` and the action is never `pass`.
+
+With `request`, a draft with no checkable claims returns `200` and a `review`. Without it, that stays a `400`.
+
+A bad `request` returns `400` and names the field, never the value: `{ "error": "request.facts[0].period must look like 2024-Q4." }`
 
 ### Mock mode
 

@@ -17,8 +17,9 @@ import { AudioStore, createFfmpegRenderer, MAX_RECORDINGS, type Spawn } from '..
 import { recordingDurationMs } from '../src/audio-duration.js';
 import { BadInput, parseUploads } from '../src/uploads.js';
 import { filingFigures, legacyFigures } from '../src/filing.js';
-import { createClaude, explainFinding } from '../src/claude.js';
+import { createClaude, explainFinding, type Claude } from '../src/claude.js';
 import { bareMoneyAmount, claimSchema, claimsSchema, createClaimExtractor, signedContractsAssertion, splitChunks, type ExtractionNote } from '../src/extract.js';
+import { mentionsCompany, statedBasis, statedCompany } from '../src/stated.js';
 import type { CheckResponse, Segment, SourceText } from '../src/types.js';
 import { checkableClaim, completeAssertion } from '../src/quality.js';
 
@@ -1893,4 +1894,158 @@ test('HTTP: GET /api/clip serves an uploaded span and rejects anything outside t
     const post = await fetch(`${base(url)}?file=${id}&start_ms=0&end_ms=1000`, { method: 'POST' });
     assert.equal(post.status, 400);
   }, { audioStore: store, jev: neverJev });
+});
+
+// ---- Request-aware review ----------------------------------------------------------------------------------------
+// The firmwide net revenue rows of JPMorgan Chase's Q4 2024 earnings release, in USD millions. The drafts are made up.
+// https://www.sec.gov/Archives/edgar/data/19617/000001961725000040/a4q24erfexhibit991narrative.htm
+const jpmExcerpt = ['JPMorgan Chase & Co. Q4 2024', '($ in millions)', '\t4Q24\t3Q24\t4Q23',
+  'Net revenue - reported\t$ 42,768\t$ 42,654\t$ 38,574', 'Net revenue - managed\t43,738\t43,315\t39,943'].join('\n');
+const askedFor = (basis: 'reported' | 'managed' | undefined, period = '2024-Q4', id = 'q1') =>
+  ({ id, issuer: 'JPMorgan Chase', metric: 'revenue' as const, period, ...(basis ? { basis } : {}), scope: 'firmwide' as const });
+const jpm = (basis: string, period: string, amount: string) => `JPMorgan Chase\u2019s ${basis ? `${basis} ` : ''}net revenue in ${period} was ${amount}.`;
+type Scripted = { quote: string; amount: string; period: string };
+const scripted = (quote: string): Scripted => ({ quote, amount: /\$[\d.,]+ (?:billion|million)/.exec(quote)![0], period: /Q[1-4] 20\d{2}/.exec(quote)?.[0] ?? '' });
+async function reviewDraft(draft: string, facts: ReturnType<typeof askedFor>[], claims: Scripted[] = [scripted(draft)], proof = jpmExcerpt) {
+  const claude: Claude = { json: async (schema, _instructions, data) => 'text' in (data as object)
+    ? schema.parse({ claims: claims.map(claim => ({ type: 'money', unit: '', ...claim })) }) : null };
+  const result = await checkClaims([source(draft, 'draft.txt')], [source(proof, 'jpm.txt')], neverJev,
+    { claude, request: { version: 1, facts }, diagnostics: () => {} });
+  return { result, review: result.review!, support: result.findings.map(finding => finding.decision) };
+}
+
+// One set of expected answers, shared with evals/request/run.mjs. Written from the policy, not from the code.
+interface RequestCase { id: string; draft: string; claims: Scripted[]; proof: string; request: { version: 1; facts: ReturnType<typeof askedFor>[] };
+  expect: { support: string[]; fit?: string[]; action: string; reasons: string[] } }
+const requestCases = JSON.parse(await readFile(new URL('../../../evals/request/cases.json', import.meta.url), 'utf8')) as { cases: RequestCase[] };
+for (const item of requestCases.cases) {
+  test(`review: ${item.id} -> ${item.expect.action}`, async () => {
+    const proof = await readFile(new URL(`../../../evals/request/${item.proof}`, import.meta.url), 'utf8');
+    const { result, review } = await reviewDraft(item.draft, item.request.facts, item.claims, proof);
+    // Findings are ranked by severity; the case lists claims in the order they are written.
+    const inOrder = item.claims.flatMap(claim => result.findings.filter(finding => finding.claim === claim.quote));
+    assert.deepEqual(inOrder.map(finding => finding.decision), item.expect.support);
+    if (item.expect.fit) assert.deepEqual(inOrder.map(finding => review.claims.find(claim => claim.finding_id === finding.id)!.fits[0]!.fit), item.expect.fit);
+    assert.equal(review.action, item.expect.action);
+    assert.deepEqual(review.reasons, item.expect.reasons);
+    // Asking a different question never changes whether the proof supports a claim.
+    const { review: _review, ...asked } = result;
+    const { review: _other, ...askedElse } = (await reviewDraft(item.draft, [askedFor('managed', '2023-Q4')], item.claims, proof)).result;
+    assert.deepEqual(asked, askedElse);
+  });
+}
+
+test('review: a correction is the requested row, quoted word for word, and is withheld when it cannot be grounded', async () => {
+  const { review } = await reviewDraft(jpm('managed', 'Q4 2024', '$43.738 billion'), [askedFor('reported')]);
+  assert.deepEqual(review.facts, [{ id: 'q1', status: 'missing', answered_by: [], closest_finding: 'f-revenue',
+    suggestion: { amount_usd: '42768000000.00', period: '2024-Q4', basis: 'reported',
+      source: { name: 'jpm.txt', quote: 'Net revenue - reported\t$ 42,768\t$ 42,654\t$ 38,574' } } }]);
+  assert.deepEqual(review.claims[0]!.stated, { issuer: 'JPMorgan Chase', metric: 'revenue', period: '2024-Q4', basis: 'managed', segment: null });
+  assert.deepEqual(review.claims[0]!.evidence, { period: '2024-Q4', basis: 'managed' });
+  const uncovered = await reviewDraft(jpm('reported', 'Q4 2024', '$42.768 billion'), [askedFor('reported', '2025-Q1')]);
+  assert.equal(uncovered.review.facts[0]!.suggestion, null);
+});
+
+test('review: true context is allowed beside the answer, false context is not, and every requested fact needs its own answer', async () => {
+  const answer = jpm('reported', 'Q4 2024', '$42.768 billion');
+  const context = jpm('managed', 'Q4 2024', '$43.738 billion');
+  const wrong = jpm('managed', 'Q4 2024', '$43.999 billion');
+  const good = await reviewDraft(`${answer} ${context}`, [askedFor('reported')], [scripted(answer), scripted(context)]);
+  assert.equal(good.review.action, 'pass'); assert.deepEqual(good.review.facts[0]!.answered_by.length, 1);
+  const bad = await reviewDraft(`${answer} ${wrong}`, [askedFor('reported')], [scripted(answer), scripted(wrong)]);
+  assert.equal(bad.review.facts[0]!.status, 'answered'); assert.equal(bad.review.action, 'revise');
+  const both = [askedFor('reported'), askedFor('reported', '2024-Q3', 'q2')];
+  const half = await reviewDraft(answer, both);
+  assert.deepEqual(half.review.facts.map(fact => fact.status), ['answered', 'missing']); assert.equal(half.review.action, 'revise');
+  const third = jpm('reported', 'Q3 2024', '$42.654 billion');
+  assert.equal((await reviewDraft(`${answer} ${third}`, both, [scripted(answer), scripted(third)])).review.action, 'pass');
+});
+
+test('review: a draft that was only partly checked never passes', async () => {
+  const answer = jpm('reported', 'Q4 2024', '$42.768 billion');
+  const invented = await reviewDraft(answer, [askedFor('reported')], [scripted(answer), scripted(jpm('reported', 'Q3 2024', '$42.654 billion'))]);
+  assert.equal(invented.review.extraction.dropped, 1); assert.equal(invented.review.action, 'review'); assert.ok(invented.review.reasons.includes('QUOTE_DROPPED'));
+  // The model overlooked a sentence. Its dollar amount is still in the draft, unchecked.
+  const missed = await reviewDraft(`${answer} Expenses were $99 billion.`, [askedFor('reported')], [scripted(answer)]);
+  assert.equal(missed.review.facts[0]!.status, 'answered'); assert.equal(missed.review.action, 'review'); assert.deepEqual(missed.review.reasons, ['AMOUNT_NOT_CHECKED']);
+  const nothing = await reviewDraft('Results were strong this quarter.', [askedFor('reported')], []);
+  assert.equal(nothing.review.action, 'review'); assert.ok(nothing.review.reasons.includes('NO_CLAIMS_CHECKED'));
+  // No model at all: the simple extractor read the draft and everything matches, which is still not enough to sign off on.
+  const offline = await checkClaims([source('Example Corp\nQ3 2026\nRevenue was $47,000,000.', 'draft.txt')], [source('Example Corp\n($ in millions)\n3Q26 | 2Q26\nRevenue | 47 | 45', 'proof.txt')], neverJev,
+    { request: { version: 1, facts: [{ ...askedFor(undefined, '2026-Q3'), issuer: 'Example Corp' }] }, diagnostics: () => {} });
+  assert.deepEqual(offline.findings.map(finding => finding.decision), ['YES']); assert.equal(offline.review!.facts[0]!.status, 'answered');
+  assert.equal(offline.review!.extraction.mode, 'fallback'); assert.equal(offline.review!.action, 'review'); assert.deepEqual(offline.review!.reasons, ['EXTRACTION_INCOMPLETE']);
+});
+
+test('review: another company, an ambiguous question and unlabelled proof all go to a person', async () => {
+  const goldman = 'Goldman Sachs\u2019s reported net revenue in Q4 2024 was $42.768 billion.';
+  const other = await reviewDraft(goldman, [askedFor('reported')]);
+  assert.deepEqual(other.support, ['NEEDS_REVIEW']); assert.equal(other.review.action, 'review'); assert.ok(other.review.reasons.includes('ISSUER_MISMATCH'));
+  const vague = await reviewDraft(jpm('managed', 'Q4 2024', '$43.738 billion'), [askedFor(undefined)]);
+  assert.equal(vague.review.action, 'review'); assert.ok(vague.review.reasons.includes('REQUEST_BASIS_NEEDED'));
+  const prose = 'JPMorgan Chase & Co. Q4 2024\nNet revenue was $43.7 billion in Q4 2024.';
+  const unlabelled = await reviewDraft(jpm('reported', 'Q4 2024', '$43.7 billion'), [askedFor('reported')], undefined, prose);
+  assert.deepEqual(unlabelled.support, ['NEEDS_REVIEW']); assert.equal(unlabelled.review.action, 'review'); assert.equal(unlabelled.review.facts[0]!.suggestion, null);
+  // The labelled table settles it even though the prose beside it gives the other figure without a label.
+  const release = `${jpmExcerpt}\n\nNet revenue was $43.7 billion in Q4 2024.`;
+  assert.deepEqual((await reviewDraft(jpm('reported', 'Q4 2024', '$42.768 billion'), [askedFor('reported')], undefined, release)).support, ['YES']);
+  assert.deepEqual((await reviewDraft(jpm('reported', 'Q4 2024', '$43.7 billion'), [askedFor('reported')], undefined, release)).support, ['NO']);
+});
+
+test('stated basis: "reported" is a label only where English makes it one', () => {
+  for (const [text, basis] of [
+    ['JPMorgan Chase reported net revenue of $43.7 billion', null], ['We reported revenue of $9 million', null],
+    ['Revenue grew, and Example Corp reported net revenue of $9 million', null],
+    ['Example Corp\u2019s reported net revenue was $9 million', 'reported'], ['Reported revenue was $9 million', 'reported'],
+    ['We posted reported revenue of $9 million', 'reported'], ['In Q4 2024, reported net revenue was $9 million', 'reported'],
+    ['Net revenue - reported', 'reported'], ['On a reported basis, revenue was $9 million', 'reported'],
+    ['GAAP revenue was $9 million', 'reported'], ['Non-GAAP revenue was $9 million', 'managed'],
+    ['Example Corp reported managed net revenue of $9 million', 'managed'], ['Net revenue was $9 million', null],
+    ['Both GAAP and non-GAAP revenue rose', null],
+  ] as const) assert.equal(statedBasis(text), basis, text);
+});
+
+test('stated company: names an owner, never a metric, a pronoun or a time', () => {
+  for (const [text, company] of [
+    ['JPMorgan Chase\u2019s net revenue was $9 million', 'JPMorgan Chase'], ["Example Corp's revenue was $9 million", 'Example Corp'],
+    ['Goldman Sachs reported net revenue of $9 million', 'Goldman Sachs'], ['The company\u2019s revenue was $9 million', null],
+    ['The Company\u2019s revenue was $9 million', null], ['We reported revenue of $9 million', null], ['Revenue was $9 million', null],
+    ['Q4\u2019s revenue was $9 million', null], ['Management reported revenue of $9 million', null],
+  ] as const) assert.equal(statedCompany(text), company, text);
+  assert.ok(mentionsCompany('JPMorgan Chase & Co. Q4 2024', 'JPMorgan Chase')); assert.ok(!mentionsCompany('JPMorgan Chase & Co.', 'Goldman Sachs'));
+  assert.ok(!mentionsCompany('Anything Inc', 'Inc'));
+});
+
+test('API: request is optional, validated without echoing input, and adds only the review block', async () => {
+  const quote = jpm('managed', 'Q4 2024', '$43.738 billion');
+  const claude: Claude = { json: async (schema, _instructions, data) => 'text' in (data as object)
+    ? schema.parse({ claims: [{ type: 'money', unit: '', ...scripted(quote) }] }) : null };
+  await withServer(async url => {
+    const send = async (request?: string, draft = quote) => {
+      const body = new FormData(); body.set('claims_text', draft); body.set('proof_files', new File([jpmExcerpt], 'jpm.txt'));
+      if (request !== undefined) body.set('request', request);
+      const response = await fetch(url, { method: 'POST', body });
+      return { status: response.status, body: await response.json() as CheckResponse & { error?: string } };
+    };
+    const plain = await send();
+    assert.equal(plain.status, 200); assert.ok(!('review' in plain.body));
+    const asked = await send(JSON.stringify({ version: 1, facts: [askedFor('reported')] }));
+    const { review, ...rest } = asked.body;
+    assert.deepEqual(rest, plain.body); assert.equal(review!.action, 'revise'); assert.equal(review!.extraction.mode, 'claude');
+    const bad: [string, RegExp][] = [['{', /^request must be valid JSON\.$/],
+      [JSON.stringify({ version: 2, facts: [askedFor('reported')] }), /^request\.version must be 1\.$/],
+      [JSON.stringify({ version: 1, facts: [] }), /^request\.facts must list 1 to 10 facts/],
+      [JSON.stringify({ version: 1, facts: [askedFor('reported', 'SECRET')] }), /^request\.facts\[0\]\.period must look like 2024-Q4\.$/],
+      [JSON.stringify({ version: 1, facts: [{ ...askedFor('reported'), basis: 'SECRET' }] }), /^request\.facts\[0\]\.basis must be reported or managed\.$/],
+      [JSON.stringify({ version: 1, facts: [{ ...askedFor('reported'), SECRET: 1 }] }), /^request\.facts\[0\] has an unsupported field\.$/],
+      [JSON.stringify({ version: 1, facts: [askedFor('reported'), askedFor('managed')] }), /unique ids/], [' '.repeat(20000), /too long/]];
+    for (const [request, message] of bad) {
+      const { status, body } = await send(request);
+      assert.equal(status, 400); assert.match(body.error!, message); assert.doesNotMatch(body.error!, /SECRET/);
+    }
+    // Nothing checkable: an error without a question (as before), a review with one.
+    assert.equal((await send(undefined, 'Strong quarter.')).status, 400);
+    const empty = await send(JSON.stringify({ version: 1, facts: [askedFor('reported')] }), 'Strong quarter.');
+    assert.equal(empty.status, 200); assert.equal(empty.body.review!.action, 'review');
+  }, { claude, jev: neverJev });
 });

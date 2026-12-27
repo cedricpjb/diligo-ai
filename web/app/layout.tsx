@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 
 import { AppHeader } from "@/components/shell/app-header"
+import { THEME_SCRIPT } from "@/components/shell/theme-script"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -13,13 +14,17 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09090B",
-  colorScheme: "dark",
+  themeColor: "#F7F7F9",
+  colorScheme: "light dark",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* Runs before the first paint, so a saved dark choice never flashes light. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"

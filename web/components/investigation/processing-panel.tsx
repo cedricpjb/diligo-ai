@@ -42,14 +42,14 @@ export function ProcessingPanel({ dealName, steps, onCancel }: ProcessingPanelPr
         <button
           type="button"
           onClick={onCancel}
-          className="h-10 rounded-lg border border-border px-4 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="h-10 rounded-lg border border-border px-4 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           Cancel the check
         </button>
       </div>
 
       <div
-        className="mt-5 h-1 overflow-hidden rounded-full bg-white/[0.06]"
+        className="mt-5 h-1 overflow-hidden rounded-full bg-muted"
         role="progressbar"
         aria-label="Analysis progress"
         aria-valuemin={0}
@@ -125,5 +125,5 @@ function StepIcon({ state }: { state: StepState }) {
       </span>
     )
   }
-  return <span aria-hidden className={cn(base, "border border-white/20")} />
+  return <span aria-hidden className={cn(base, "border border-input")} />
 }

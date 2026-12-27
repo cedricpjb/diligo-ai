@@ -5,7 +5,6 @@ import { Check, ChevronLeft, ChevronRight, Flag } from "lucide-react"
 import { decidedBy, plainExplanation, type ReviewState } from "@/lib/findings"
 import { formatPct, formatUsd } from "@/lib/money"
 import type { Decision, Finding } from "@/lib/types"
-import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ClipPlayer } from "@/components/results/clip-player"
 import { DecisionBadge, MockedBadge } from "@/components/results/decision-badge"
@@ -30,7 +29,7 @@ interface FindingPanelProps {
 /** What sits between the two documents: the verdict, the subtraction, and what to do next. */
 export function FindingPanel({ finding, position, total, review, showMocked, onStep, onReview }: FindingPanelProps) {
   return (
-    <section aria-label="Selected claim" className="flex min-h-0 min-w-0 flex-col lg:overflow-y-auto lg:overscroll-contain">
+    <section aria-label="Selected claim" className="flex min-h-0 min-w-0 flex-col lg:-mx-3 lg:overflow-y-auto lg:overscroll-contain lg:px-3">
       <div className="flex min-h-10 items-center justify-between gap-2 pb-2">
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
           Claim {position} of {total}
@@ -51,7 +50,7 @@ export function FindingPanel({ finding, position, total, review, showMocked, onS
             <DecisionBadge decision={finding.decision} />
             {finding.mocked && showMocked && <MockedBadge />}
           </div>
-          <h3 className="text-xl leading-snug font-bold tracking-tight text-balance">{HEADLINE[finding.decision]}</h3>
+          <h3 className="text-2xl leading-tight font-bold tracking-tight text-balance">{HEADLINE[finding.decision]}</h3>
         </div>
 
         <Subtraction finding={finding} />
@@ -130,7 +129,7 @@ function ReviewButton({
       variant="outline"
       aria-pressed={pressed}
       onClick={onClick}
-      className={cn("h-10 flex-1 gap-2 px-3 lg:h-9", pressed && "border-foreground bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:bg-foreground dark:hover:bg-foreground/90")}
+      className="h-10 flex-1 gap-2 px-3"
     >
       <Icon aria-hidden />
       {children}

@@ -42,7 +42,7 @@ export function Accuracy() {
                     className="flex min-w-8 flex-col gap-1.5"
                     style={{ flex: `${counts[key]} 1 0%` }}
                   >
-                    <div className="h-7 rounded-[2px]" style={{ background: color }} />
+                    <div className="h-8 rounded-lg" style={{ background: color }} />
                     <span className="text-sm leading-snug">
                       <span className="num font-semibold">{counts[key]}</span> {label.toLowerCase()}
                     </span>

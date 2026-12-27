@@ -45,7 +45,7 @@ export function Deal({ name, ticker, response, documents, notes = [], mocksExpla
     <div
       className={cn(
         "mx-auto flex w-full max-w-[1520px] flex-1 flex-col gap-5 px-4 pt-5 pb-8 sm:px-6",
-        view === "documents" && "lg:h-[calc(100dvh-3.5rem)] lg:min-h-[36rem] lg:flex-none lg:pb-5"
+        view === "documents" && "lg:h-[calc(100dvh-5.5rem)] lg:min-h-[36rem] lg:flex-none lg:pb-5"
       )}
     >
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
@@ -55,7 +55,7 @@ export function Deal({ name, ticker, response, documents, notes = [], mocksExpla
         </div>
         <Tally summary={summary} />
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="View" className="flex rounded-lg border border-input p-0.5">
+          <div role="group" aria-label="View" className="groove flex gap-0.5 p-1">
             {(["documents", "list"] as const).map((option) => (
               <button
                 key={option}
@@ -63,15 +63,15 @@ export function Deal({ name, ticker, response, documents, notes = [], mocksExpla
                 aria-pressed={view === option}
                 onClick={() => setView(option)}
                 className={cn(
-                  "h-9 rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-8",
-                  view === option ? "bg-foreground font-semibold text-background" : "text-muted-foreground hover:text-foreground"
+                  "h-9 rounded-full px-3.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  view === option ? "raised raised-light" : "text-muted-foreground transition-colors hover:text-foreground"
                 )}
               >
                 {option === "list" ? "List" : "Documents"}
               </button>
             ))}
           </div>
-          <Button variant="outline" onClick={exportToExcel} disabled={exported === "working"} className="h-10 gap-2 px-3 lg:h-9">
+          <Button variant="outline" onClick={exportToExcel} disabled={exported === "working"} className="h-11 gap-2 px-4">
             <Download aria-hidden />
             {exported === "working" ? "Exporting..." : "Export to Excel"}
           </Button>

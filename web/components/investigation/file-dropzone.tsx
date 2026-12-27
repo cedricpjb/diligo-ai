@@ -95,7 +95,7 @@ export function FileDropzone({
           handleFiles(event.dataTransfer.files)
         }}
         className={cn(
-          "sheet group relative rounded-[3px] transition-shadow duration-150",
+          "sheet group relative transition-shadow duration-150",
           dragging
             ? "shadow-[0_0_0_3px_var(--brand)]"
             : error
@@ -109,7 +109,7 @@ export function FileDropzone({
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
           aria-describedby={`${hintId}${error ? ` ${errorId}` : ""}`}
-          className="flex w-full flex-col items-center gap-3 rounded-[3px] px-6 py-10 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring sm:py-16"
+          className="flex w-full flex-col items-center gap-3 rounded-2xl px-6 py-10 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring sm:py-16"
         >
           <span
             aria-hidden
@@ -217,7 +217,7 @@ export function FileDropzone({
                   onClick={() => onRemove(item.id)}
                   disabled={disabled}
                   aria-label={`Remove ${item.file.name}`}
-                  className="grid size-10 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                  className="grid size-10 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                 >
                   <X className="size-4" aria-hidden />
                 </button>

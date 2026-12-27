@@ -71,14 +71,14 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
               aria-pressed={active === id}
               onClick={() => setFilter(id)}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex h-9 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active === id
                   ? "border-foreground/40 bg-white/[0.08] text-foreground"
                   : "border-border text-muted-foreground hover:text-foreground"
               )}
             >
               {label}
-              <span className="text-xs tabular-nums">{countFor(id)}</span>
+              <span className="num text-xs">{countFor(id)}</span>
             </button>
           ))}
         </div>
@@ -150,8 +150,8 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
                   <TableCell className="py-0 text-right tabular-nums">
                     {gap ? (
                       <>
-                        <span className="block text-foreground">{gap}</span>
-                        {pct && <span className="block text-xs text-muted-foreground">{pct}</span>}
+                        <span className="num block text-foreground">{gap}</span>
+                        {pct && <span className="num block text-xs text-muted-foreground">{pct}</span>}
                       </>
                     ) : (
                       <Amount value={null} />
@@ -159,7 +159,7 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
                   </TableCell>
                   <TableCell className="py-0 pr-5 text-right tabular-nums">
                     <span className="inline-flex items-center justify-end gap-2">
-                      {showJev && (jev ? <span className="text-foreground">{jev}</span> : <Amount value={null} />)}
+                      {showJev && (jev ? <span className="num text-foreground">{jev}</span> : <Amount value={null} />)}
                       <ChevronRight
                         className="size-4 text-muted-foreground"
                         aria-hidden
@@ -218,7 +218,7 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
 
 function Amount({ value }: { value: string | null }) {
   return value ? (
-    <span className="text-foreground">{value}</span>
+    <span className="num text-foreground">{value}</span>
   ) : (
     <span className="text-muted-foreground">
       <span aria-hidden>{NO_VALUE}</span>
@@ -265,7 +265,7 @@ export function ReviewChip({
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full border border-border px-2.5 text-xs font-semibold whitespace-nowrap text-foreground",
+        "inline-flex h-6 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-semibold whitespace-nowrap text-foreground",
         className
       )}
     >

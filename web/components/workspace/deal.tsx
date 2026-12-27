@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Download, Loader2 } from "lucide-react"
+import { Download } from "lucide-react"
 
 import type { DealDocument } from "@/lib/documents"
 import { exportFindingsToExcel } from "@/lib/export"
@@ -72,8 +72,8 @@ export function Deal({ name, ticker, response, documents, notes = [], mocksExpla
             ))}
           </div>
           <Button variant="outline" onClick={exportToExcel} disabled={exported === "working"} className="h-10 gap-2 px-3 lg:h-9">
-            {exported === "working" ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
-            Export to Excel
+            <Download aria-hidden />
+            {exported === "working" ? "Exporting..." : "Export to Excel"}
           </Button>
         </div>
       </header>
@@ -116,7 +116,7 @@ function Tally({ summary }: { summary: ReturnType<typeof summarize> }) {
       {counts.map(({ label, value, className }) => (
         <div key={label} className="flex items-baseline gap-1.5">
           <dt className="order-2 text-sm text-muted-foreground">{label}</dt>
-          <dd className={cn("text-2xl leading-none font-bold tabular-nums", className)}>{value}</dd>
+          <dd className={cn("num text-2xl leading-none font-bold", className)}>{value}</dd>
         </div>
       ))}
     </dl>

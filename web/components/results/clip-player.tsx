@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Loader2, Play } from "lucide-react"
+import { Play } from "lucide-react"
 
 import { fetchClip, isAbort, type Clip } from "@/lib/api"
 import { formatClipRange } from "@/lib/findings"
@@ -71,13 +71,9 @@ export function ClipPlayer({ finding }: { finding: Finding }) {
           disabled={state.status === "loading"}
           className="h-11 gap-2 sm:h-9"
         >
-          {state.status === "loading" ? (
-            <Loader2 className="animate-spin" aria-hidden />
-          ) : (
-            <Play aria-hidden />
-          )}
-          Play quote
-          <span className="font-normal text-muted-foreground tabular-nums">
+          <Play aria-hidden />
+          {state.status === "loading" ? "Loading..." : "Play quote"}
+          <span className="num font-normal text-muted-foreground">
             {formatClipRange(startMs, endMs)}
           </span>
         </Button>

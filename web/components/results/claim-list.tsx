@@ -173,7 +173,10 @@ function Row({
           aria-label={`Open in the documents: ${finding.claim}`}
           className="-m-1.5 block w-full cursor-pointer rounded-lg p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="line-clamp-3 leading-snug font-semibold text-pretty first-letter:uppercase">{finding.claim}</span>
+          <span className="line-clamp-3 leading-snug font-semibold text-pretty">
+            {/* Its own block: Safari ignores first-letter on the clamped element. */}
+            <span className="block first-letter:uppercase">{finding.claim}</span>
+          </span>
           {said?.speaker && <span className="mt-0.5 block leading-snug text-muted-foreground">{said.speaker}</span>}
         </button>
         {(review || (finding.mocked && showMocked)) && (

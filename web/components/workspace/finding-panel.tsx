@@ -60,7 +60,10 @@ export function FindingPanel({ row, position, total, review, showMocked, onStep,
         <div key={`verdict-${finding.id}`} className="verdict-in flex flex-col items-start">
           {/* Wide screens show the claim marked in its document, right beside this. */}
           <blockquote className="mb-4 lg:hidden">
-            <p className="line-clamp-4 text-lg leading-snug font-semibold text-pretty first-letter:uppercase">{finding.claim_source.quote}</p>
+            <p className="line-clamp-4 text-lg leading-snug font-semibold text-pretty">
+              {/* Its own block: Safari ignores first-letter on the clamped element. */}
+              <span className="block first-letter:uppercase">{finding.claim_source.quote}</span>
+            </p>
             {row.said?.speaker && <footer className="mt-1 text-sm text-muted-foreground">{row.said.speaker}</footer>}
           </blockquote>
           <div className="flex flex-wrap gap-2">

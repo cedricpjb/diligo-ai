@@ -2049,3 +2049,87 @@ test('API: request is optional, validated without echoing input, and adds only t
     assert.equal(empty.status, 200); assert.equal(empty.body.review!.action, 'review');
   }, { claude, jev: neverJev });
 });
+
+// ---- Synonyms, narrower claims and owners (10.5) -------------------------------------------------------------------
+const kestrelReport = 'Kestrel Corp\nCONSOLIDATED RESULTS\n($ in thousands)\nQ2 2026 | Q3 2026\nRevenue | 43,120 | 44,730\nOperating income | 5,790 | 6,084\nGross margin | 41.2% | 41.5%\nCash | 11,260 | 9,850\nDebt | 31,400 | 30,975\n';
+async function askEngine(quote: string, proof = kestrelReport, name = 'report.txt') {
+  const amount = /\$([\d.,]+) (million|billion)/.exec(quote);
+  const { claude } = claudeStub([{ claims: [amount ? { type: 'money', quote, amount: amount[1], unit: amount[2], period: 'Q3 2026' } : { type: 'text', quote }] }, null, null]);
+  const result = await checkClaims([{ name: 'call.txt', text: `${quote}.`, mocked: false }], [{ name, text: proof, mocked: false }],
+    neverJev, { claude, extractor: createClaimExtractor(claude, () => {}), diagnostics: () => {} });
+  return result.findings[0]!;
+}
+test('synonyms: exact pairs settle both ways, and the finding says how the word was read', async () => {
+  for (const [quote, decision] of [
+    ['Our top line was $44.7 million in Q3 2026', 'YES'], ['Our top line was $48.2 million in Q3 2026', 'NO'],
+    ['Operating profit was $6.1 million in Q3 2026', 'YES'], ['Operating profit was $5 million in Q3 2026', 'NO'],
+    ['Sales were $44.7 million in Q3 2026', 'YES'], ['Sales were $48.2 million in Q3 2026', 'NO'],
+    ['Borrowings were $31 million in Q3 2026', 'YES'],
+  ] as const) {
+    const finding = await askEngine(quote);
+    assert.equal(finding.decision, decision, quote); assert.match(finding.explanation, /The claim says "[a-z ]+", which was read as [a-z ]+\.$/);
+  }
+});
+test('synonyms: a word that can mean part of the line is never turned into a wrong NO', async () => {
+  for (const quote of ['Sales were $39.5 million in Q3 2026', 'Borrowings were $25 million in Q3 2026', 'Borrowings were $40 million in Q3 2026']) {
+    const finding = await askEngine(quote);
+    assert.equal(finding.decision, 'NEEDS_REVIEW', quote); assert.match(finding.explanation, /can mean only part of/);
+    assert.ok(finding.proof_source, 'the figure it was compared with is still shown'); assert.equal(finding.gap_usd, null);
+  }
+});
+test('synonyms: the proof\'s own use of the word wins, and near misses are not matched', async () => {
+  const shop = 'Kestrel Corp\n($ in thousands)\nQ2 2026 | Q3 2026\nNet sales | 38,200 | 39,510\nTotal revenue | 43,120 | 44,730\n';
+  assert.equal((await askEngine('Sales were $44.7 million in Q3 2026', shop)).decision, 'NEEDS_REVIEW');
+  for (const quote of ['Net sales were $44.7 million in Q3 2026', 'Turnover was $44.7 million in Q3 2026', 'Adjusted operating profit was $6.1 million in Q3 2026',
+    'Same-store sales were $44.7 million in Q3 2026', 'Operating profit margin was 13.6% in Q3 2026']) assert.equal((await askEngine(quote)).decision, 'NEEDS_REVIEW', quote);
+});
+test('narrower claims: a figure for the whole line never backs part of it, or something else named after it', async () => {
+  for (const quote of ['Deferred revenue was $44.7 million', 'Cost of revenue was $44.7 million', 'Cost of sales was $44.7 million', 'Subscription revenue was $44.7 million',
+    'Revenue from new customers was $44.7 million', 'Revenue in Europe was $44.7 million', 'European revenue was $44.7 million', 'Revenue per customer was $44.7 million',
+    'Revenue missed by $44.7 million', 'Revenue exceeded plan by $44.7 million', 'Our revenue shortfall was $44.7 million', 'Our storage unit had revenue of $44.7 million', 'We lost $44.7 million of revenue',
+    'Net debt was $31 million', 'Repayment of debt was $31 million', 'We repaid $31 million of debt', 'We raised $31 million in debt', 'Cost of borrowings was $31 million',
+    'Restricted cash was $9.85 million', 'Cash burn was $9.85 million', 'Cash from operations was $12 million', 'We raised $9.85 million in cash']) {
+    const finding = await askEngine(`${quote} in Q3 2026`);
+    assert.equal(finding.decision, 'NEEDS_REVIEW', quote); assert.equal(finding.proof_usd, null, quote);
+  }
+  for (const quote of ['In Europe, revenue was $44.7 million', 'In Europe, operating income was $6.1 million', 'Our storage unit had operating income of $6.1 million',
+    'In Europe, gross margin was 41.5%', 'Our storage unit had a gross margin of 41.5%', 'In Europe, operating profit was $6.1 million']) {
+    const finding = await askEngine(`${quote} in Q3 2026`);
+    assert.equal(finding.decision, 'NEEDS_REVIEW', quote); assert.match(finding.explanation, /not the same as the whole line/, quote);
+  }
+});
+test('narrower claims: ordinary wording about the whole line is still answered', async () => {
+  for (const quote of ['Total revenue came in at $44.7 million in Q3 2026', 'Revenue for the quarter was $44.7 million in Q3 2026', 'Our net revenue in Q3 2026 was $44.7 million',
+    'In Q3 2026, revenue reached $44.7 million', 'We generated $44.7 million of revenue in Q3 2026', 'We delivered $44.7 million in revenue in Q3 2026', 'Kestrel revenue was $44.7 million in Q3 2026',
+    'Our quarterly revenue hit a record $44.7 million in Q3 2026', 'We ended Q3 2026 with cash of $9.85 million', 'Our cash balance was $9.85 million in Q3 2026',
+    'On the balance sheet, cash was $9.85 million in Q3 2026', 'Total debt stood at $31 million in Q3 2026', 'Debt at quarter end was $31 million in Q3 2026',
+    'Operating income was $6.1 million in Q3 2026', 'In Q3 2026, Kestrel\u2019s gross margin was 41.5%', 'Our gross margin came in at 41.5% in Q3 2026']) {
+    assert.equal((await askEngine(quote)).decision, 'YES', quote);
+  }
+});
+test('narrower claims: a row of their own settles them, and a part above the whole is a contradiction', async () => {
+  const more = `${kestrelReport}Deferred revenue | 7,900 | 8,140\nNet debt | 20,140 | 21,125\n`;
+  assert.equal((await askEngine('Deferred revenue was $8.1 million in Q3 2026', more)).decision, 'YES');
+  assert.equal((await askEngine('Net debt was $31 million in Q3 2026', more)).decision, 'NO');
+  const above = await askEngine('Revenue from new customers was $50 million in Q3 2026');
+  assert.equal(above.decision, 'NO'); assert.match(above.explanation, /a part of revenue cannot be larger than all of it/);
+  assert.equal((await askEngine('Revenue from discontinued operations was $50 million in Q3 2026')).decision, 'NEEDS_REVIEW');
+});
+test('owners: the report\'s own company is not part of the metric, and other owners still are', async () => {
+  assert.equal((await askEngine('Kestrel Corp\u2019s gross margin was 41.5% in Q3 2026')).decision, 'YES');
+  assert.equal((await askEngine('Kestrel Corp\u2019s gross margin was 43% in Q3 2026')).decision, 'NO');
+  assert.equal((await askEngine('Falcon Corp\u2019s gross margin was 41.5% in Q3 2026')).decision, 'NEEDS_REVIEW');
+  assert.equal((await askEngine('North America\u2019s operating income was $6.1 million in Q3 2026', `${kestrelReport}\nNorth America grew fastest.`)).decision, 'NEEDS_REVIEW');
+});
+test('owners: a hyphenated file name names its company', async () => {
+  const untitled = kestrelReport.replace('Kestrel Corp\n', '');
+  const claim = 'Kestrel Corp\u2019s revenue was $44.7 million in Q3 2026';
+  assert.equal((await askEngine(claim, untitled, 'kestrel-report.txt')).decision, 'YES');
+  assert.equal((await askEngine(claim, untitled, 'falcon-report.txt')).decision, 'NEEDS_REVIEW');
+});
+test('review: "top line" answers a question about revenue, and "sales" never does', async () => {
+  const draft = (words: string) => `In Q4 2024, JPMorgan Chase\u2019s reported ${words} was $42.768 billion.`;
+  assert.equal((await reviewDraft(draft('top line'), [askedFor('reported')])).review.action, 'pass');
+  assert.notEqual((await reviewDraft(draft('sales'), [askedFor('reported')])).review.action, 'pass');
+  assert.notEqual((await reviewDraft(draft('deferred revenue'), [askedFor('reported')])).review.action, 'pass');
+});

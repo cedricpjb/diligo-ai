@@ -76,18 +76,19 @@ flowchart TD
 
 ## How often it is right
 
-[`evals/`](evals) holds 45 labelled cases: rounding, wrong quarters, euros, segments, conflicting files, unsigned
-contracts, forecasts, planted instructions, an invented quote, and the wrong company or accounting basis.
+[`evals/`](evals) holds 70 labelled cases: rounding, wrong quarters, euros, segments, conflicting files, unsigned
+contracts, forecasts, planted instructions, an invented quote, synonyms, and the wrong company or accounting basis.
 
 | | Right | Sent to a person | Wrong NO | Wrong YES |
 | --- | --- | --- | --- | --- |
-| **Diligo** | **39 of 45** | 6 | 0 | **0** |
-| Diligo before the fix described below | 34 of 45 | 6 | 1 | 4 |
-| Plain number lookup | 24 of 45 | 0 | 3 | 18 |
+| **Diligo** | **68 of 70** | 2 | 0 | **0** |
+| Diligo before the latest fix | 52 of 70 | 10 | 1 | 7 |
+| Plain number lookup | 30 of 70 | 0 | 6 | 34 |
 
 A wrong YES is the expensive mistake in diligence, so that is the number to watch. The first 40 cases showed none. Later
-probing found four, all of one kind: a real figure that belongs to another company or another accounting basis. They
-became permanent cases first, and the engine was fixed after. There are surely more kinds that nobody has tried yet.
+probing found two kinds, both a real figure used for the wrong thing: one that belongs to another company or accounting
+basis, and one for the whole line used to back part of it, such as total revenue for "deferred revenue" or for "revenue in
+Europe". Each became a permanent case, and the engine was fixed. There are surely more kinds that nobody has tried yet.
 
 The cases are short and written for this project. They score the decisions, not how well Claude pulls claims out of a long
 call.
@@ -163,7 +164,7 @@ cd api && npm test                              # 159 tests
 cd web && npm test && npm run lint              # frontend checks
 cd web && npm run typecheck
 node evals/request/run.mjs                      # the 25 question cases
-node evals/run.mjs                              # the 45 labelled cases (build api/ first)
+node evals/run.mjs                              # the 70 labelled cases (build api/ first)
 node demo/build.mjs --check                     # both demos still match the engine
 node demo/build-answer.mjs --check
 ```

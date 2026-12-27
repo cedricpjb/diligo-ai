@@ -36,6 +36,21 @@ const NAME = String.raw`((?:[A-Z][\w.&-]*[ \t]+(?:&[ \t]+)?){0,5}[A-Z][\w.&-]*)`
 const POSSESSIVE = new RegExp(String.raw`\b${NAME}['\u2019]s?(?=\s)`, 'g');
 const SUBJECT = new RegExp(String.raw`^\s*(?:The\s+)?${NAME}\s+(?:reported|posted|delivered|generated|recorded|earned|had)\b`);
 
+/**
+ * The same sentence with the report's own company taken out of "Kestrel Corp's gross margin", so that it is not read as
+ * part of the metric. Other owners stay: "North America's operating income" is not the company's. Positions do not move.
+ */
+export function withoutOwner(quote: string, sources: { name: string; text: string }[]): string {
+  return quote.replace(POSSESSIVE, (match, name: string) => {
+    const words = name.match(WORD) ?? [];
+    while (words.length && NOT_A_COMPANY.has(words[0]!.toLowerCase())) words.shift();
+    const owner = words.join(' ');
+    // A report names its own company at the top, or in the file name.
+    return owner && sources.some(source => sourceMentions({ name: source.name, text: source.text.split(/\r?\n/).filter(line => line.trim()).slice(0, 5).join('\n') }, owner))
+      ? ' '.repeat(match.length) : match;
+  });
+}
+
 function nameWords(name: string): string[] { return (name.match(WORD) ?? []).map(word => word.toLowerCase()); }
 
 /** A company the sentence names as the owner of the figure ("Example Corp's revenue"), or null. */
@@ -55,4 +70,17 @@ export function mentionsCompany(text: string, name: string): boolean {
   const words = nameWords(name).filter(word => !SUFFIX.has(word));
   const present = new Set(nameWords(text));
   return words.length > 0 && words.every(word => present.has(word));
+}
+
+/** The words of the company a document says it is about: its title lines and its file name, never its tables. */
+export function ownerWords(sources: { name: string; text: string }[]): Set<string> {
+  const titles = sources.flatMap(source => [source.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_.]+/g, ' '),
+    ...source.text.split(/\r?\n/).filter(line => line.trim()).slice(0, 3).filter(line => !/[|\t$%]|\d,\d/.test(line))]);
+  return new Set(titles.flatMap(nameWords).filter(word => !NOT_A_COMPANY.has(word)));
+}
+
+/** The same for a document: its text, or its file name, where "kestrel-report.txt" is three words. */
+export function sourceMentions(source: { name: string; text: string }, name: string): boolean {
+  return mentionsCompany(`${source.name}\n${source.text}`, name)
+    || mentionsCompany(`${source.name.replace(/[-_.]+/g, ' ')}\n${source.text}`, name.replace(/-/g, ' '));
 }

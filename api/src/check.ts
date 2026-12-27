@@ -1,12 +1,12 @@
 import { contractRows, extractClaims, isMetric, sameContractPeriod, samePeriod } from './extract.js';
 import { abs, AMOUNT_PATTERN, compareMoney, containsMoney, decimal, roundTo } from './money.js';
-import { amountContext, comparePercent, currencyOf, hasScaledAmount, filingFigures, forwardLooking, namedSections, percentClaim, scopeFigures, withoutSections, proofFigures, type Figure } from './filing.js';
+import { amountContext, comparePercent, currencyOf, hasScaledAmount, filingFigures, forwardLooking, namedSections, percentClaim, scopeFigures, synonymFor, narrowerThan, onePart, metricKey, withoutSections, proofFigures, type Figure } from './filing.js';
 import { validProbability, type Jev } from './jev.js';
 import type { CheckResponse, Claim, Decision, Finding, Money, SourceText } from './types.js';
 import { createClaude, explainFinding, type Claude } from './claude.js';
 import { createClaimExtractor, type ClaimExtractor } from './extract.js';
 import { checkableClaim, completeAssertion, concreteAssertion } from './quality.js';
-import { mentionsCompany, statedBasis, statedCompany, type Basis } from './stated.js';
+import { ownerWords, sourceMentions, statedBasis, statedCompany, withoutOwner, type Basis } from './stated.js';
 import { reviewAnswer, type ClaimFacts, type ExtractionHealth, type ReviewRequest } from './review.js';
 import type { Extraction } from './extract.js';
 
@@ -55,6 +55,15 @@ const BASIS_MISMATCH = 'The only matching amounts for this metric and period are
 const BASIS_UNLABELLED = 'The claim names a reporting basis (reported or managed), but the matching passage does not say which basis its amount is on, so it needs review.';
 const OTHER_COMPANY = 'The claim names a company that the matching document never mentions, so its figures were not used.';
 const UNREADABLE_AMOUNT = 'The amount could not be read safely as US dollars, so it needs review.';
+// How a claim names each line that a whole-line figure may settle, for narrowerThan.
+const LINE_WORDS: Record<string, RegExp> = {
+  revenue: /\b(?:net\s+)?revenues?\b/, cash: /\bcash(?:\s+on\s+hand)?\b/, debt: /\bdebt\b/,
+  'top line': /\btop[-\s]line\b/, 'operating profit': /\boperating\s+profits?\b/, sale: /\bsales\b/, borrowing: /\bborrowings?\b/,
+};
+const NARROWER = 'which is not the same as the whole line';
+const narrowerReason = (phrase: string) => `The claim is about "${phrase}", ${NARROWER}, and the proof has no figure for exactly that, so it needs review.`;
+const PART_OF_LINE = 'can mean only part of';
+const partOfLine = (said: string, means: string) => `The claim says "${said}", which ${PART_OF_LINE} ${means}, so a different figure does not settle it.`;
 const EXPLANATION_CONCURRENCY = 3;
 function fixedExplanation(finding: Finding): string {
   const excerpt = (quote: string) => JSON.stringify(quote.length > 140 ? `${quote.slice(0, 137)}...` : quote);
@@ -160,6 +169,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
     .filter(claim => checkableClaim(claim.quote));
   const figures = proofSources.flatMap(source => proofFigures(source, options.evidence));
   const register = proofSources.flatMap(contractRows);
+  const owners = ownerWords(proofSources);
   const ranked: Ranked[] = [];
   const explanations: Finding[] = [];
   const facts: ClaimFacts[] = [];
@@ -171,10 +181,14 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
     counts.set(claim.metric, count);
     const finding = baseFinding(claim, `f-${claim.metric}${count > 1 ? `-${count}` : ''}`);
     finding.mocked = claim.mocked === true || claim.source.mocked;
-    const percentKey = claim.metric === 'text' ? percentClaim(claim.quote) : null;
+    const plainQuote = withoutOwner(claim.quote, proofSources);
+    const percentKey = claim.metric === 'text' ? percentClaim(plainQuote) : null;
     const stated: ClaimFacts = { finding, metric: isMetric(claim.metric) ? claim.metric : percentKey && !percentKey.ambiguous ? percentKey.context.key : null,
       company: statedCompany(claim.quote), period: claim.period, basis: claimBasis(claim), segment: namedSections(figures, claim.quote)[0] ?? null, evidence: null };
     facts.push(stated);
+    // Another company's name narrows nothing. It has a clearer reason of its own below.
+    const names = stated.company && !proofSources.some(source => sourceMentions(source, stated.company!))
+      ? new Set([...owners, ...stated.company.toLowerCase().split(/\s+/)]) : owners;
     let locked = false; // A fixed reason the explainer must not replace.
     const lock = (reason: string, action = 'Obtain matching source evidence and review the claim.') => {
       review(finding, reason); finding.next_action = action; locked = true;
@@ -182,7 +196,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
         : reason === ONLY_OTHER_SECTION || reason === OTHER_SECTION ? 'section_mismatch'
         : reason === BASIS_MISMATCH ? 'basis_mismatch' : reason === BASIS_UNLABELLED ? 'basis_unlabelled' : reason === OTHER_COMPANY ? 'other_company' : reason === NOT_USD ? 'currency_ambiguous'
         : reason === UNCLEAR_UNIT ? 'unit_ambiguous' : reason === UNREADABLE_AMOUNT ? 'claim_amount_unreadable'
-        : reason === CHANGE_CLAIM ? 'change_claim' : reason === UNPARSED_SCALE ? 'scale_unparsed'
+        : reason === CHANGE_CLAIM ? 'change_claim' : reason.includes(PART_OF_LINE) ? 'synonym_unsure' : reason.includes(NARROWER) ? 'narrower_claim' : reason === UNPARSED_SCALE ? 'scale_unparsed'
         : reason.includes(FORWARD_LOOKING) ? 'forward_looking' : 'other_review';
       note(code);
     };
@@ -193,14 +207,26 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
     } else if (claim.scaleUnparsed) {
       lock(UNPARSED_SCALE);
     } else if (isMetric(claim.metric) || claim.metric === 'other-money') {
-      const context = claim.amountIndex === undefined ? null : amountContext(claim.quote, claim.amountIndex);
-      const key = isMetric(claim.metric) ? claim.metric : context?.key ? withoutSections(context.key, figures) || null : null;
-      stated.metric = key;
+      const context = claim.amountIndex === undefined ? null : amountContext(plainQuote, claim.amountIndex);
+      const whole = isMetric(claim.metric) ? claim.metric : context?.key ? withoutSections(context.key, figures) || null : null;
+      // "Deferred revenue" is not revenue. It is compared with its own row, or with nothing.
+      const line = whole === null || claim.amountIndex === undefined ? null : LINE_WORDS[whole] ?? null;
+      const narrower = stated.segment || !whole ? null
+        : line ? narrowerThan(line, plainQuote, claim.amountIndex!, names) : onePart(whole, plainQuote, names);
+      const ownRow = narrower ? metricKey(narrower) : null;
+      // "Revenue from our pilots" is part of revenue: it cannot be larger than all of it. That is the one thing the whole line settles.
+      const part = narrower && whole === 'revenue' && !figures.some(f => f.key === ownRow) && /^(?:net\s+)?revenues?\s+from\b(?!.*\bdiscontinued\b)/i.test(narrower);
+      const said = narrower && !part ? (figures.some(f => f.key === ownRow) ? ownRow : null) : whole;
+      const synonym = said ? synonymFor(said, figures) : null;
+      const key = synonym?.key ?? said;
+      // A word that can mean only part of the line is backed by a match, but it never answers a question about the whole line.
+      stated.metric = narrower ? ownRow : synonym && synonym.differs !== 'always' ? said : key;
       // A change ("up $114 million") says nothing about the level that was asked for.
       if (context?.change) stated.metric = null;
       if (!claim.money) lock(UNREADABLE_AMOUNT);
       else if (claim.period === 'AMBIGUOUS') lock('The claim period could not be determined unambiguously, so it needs review.');
       else if (context?.change) lock(CHANGE_CLAIM);
+      else if (narrower && !key) lock(narrowerReason(narrower));
       else {
         // One evidence list, one validation: figures from table rows, prose and the inline matcher are all `Figure`s and all
         // pass through the same checks below (metric and period, section, reporting basis, currency per section, unit).
@@ -220,7 +246,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
         if (foreign) { lock(NOT_USD); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue; }
         if (unclear) { lock(UNCLEAR_UNIT); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue; }
         if (basis && found.length && !labelled.length) { lock(BASIS_UNLABELLED); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue; }
-        if (stated.company && found.length && !found.some(f => mentionsCompany(`${f.source.name}\n${f.source.text}`, stated.company!))) {
+        if (stated.company && found.length && !found.some(f => sourceMentions(f.source, stated.company!))) {
           lock(OTHER_COMPANY); finding.explanation = fixedExplanation(finding); ranked.push({ finding, claim }); continue;
         }
         const candidates = found.map(f => ({ money: f.money!, quote: f.quote, source: f.source, basis: f.basis }));
@@ -244,7 +270,15 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
           const supported = agrees(proof);
           // Same metric and period, different section, and the claim equals that one: the claim does not say which section.
           const elsewhere = !supported && figures.some(f => !scope.includes(f) && sameMetric(f) && f.money !== null && agrees({ money: f.money }));
+          const larger = claim.money.cents > proof.money.cents;
+          const contradicts = part ? larger : !synonym || synonym.differs === 'always'
+            || (synonym.differs === 'above' && larger);
           if (elsewhere) lock(OTHER_SECTION);
+          else if (part && (supported || !contradicts)) lock(narrowerReason(narrower));
+          else if (!supported && !contradicts) {
+            lock(partOfLine(synonym!.said, synonym!.means), `Ask what "${synonym!.said}" covers here, then compare it with ${synonym!.means}.`);
+            finding.proof_source = { name: proof.source.name, quote: proof.quote, url: null };
+          }
           else {
             finding.mocked ||= proof.source.mocked;
             const { matches: _unused, ...amounts } = compareMoney(claim.money, proof.money);
@@ -254,6 +288,9 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
             setDecision(finding, supported ? 'YES' : 'NO');
             note(supported ? 'money_match' : 'money_mismatch');
             finding.explanation = supported ? 'The proof amount matches the claim at its stated precision.' : 'The proof amount differs from the claim after normalizing units and periods.';
+            // Said out loud, so nobody has to guess why the two sides use different words.
+            if (part) finding.explanation += ` The claim is about "${narrower}", and a part of revenue cannot be larger than all of it.`;
+            if (synonym) finding.explanation += ` The claim says "${synonym.said}", which was read as ${synonym.means}.`;
             finding.next_action = supported ? 'No action needed for this amount.' : 'Reconcile the reported amount with the proof document.';
           }
         }
@@ -289,7 +326,7 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
         }
       }
     } else if (claim.metric === 'text' || claim.metric === 'contract') {
-      const percent = percentClaim(claim.quote);
+      const percent = percentClaim(plainQuote);
       if (containsMoney(claim.quote)) {
         // A dollar amount never goes to Jev as text.
         lock(UNREADABLE_AMOUNT);
@@ -297,9 +334,11 @@ export async function checkClaims(claimSources: SourceText[], proofSources: Sour
         // Percentages are compared in code against the same metric and period, never by Jev.
         const matches = percent.ambiguous || !percent.context.key || percent.context.change || claim.period === 'AMBIGUOUS' ? []
           : scopeFigures(figures, claim.quote).filter(f => f.percent && f.key === withoutSections(percent.context.key!, figures) && samePeriod(f.period, claim.period));
+        const narrower = percent.ambiguous || stated.segment ? null : onePart(percent.context.key!, plainQuote, names);
         if (!percent.ambiguous && percent.context.change) lock(CHANGE_CLAIM);
         else if (!matches.length) lock(UNMATCHED);
-        else if (stated.company && !matches.some(f => mentionsCompany(`${f.source.name}\n${f.source.text}`, stated.company!))) lock(OTHER_COMPANY);
+        else if (narrower) { stated.metric = null; lock(narrowerReason(narrower)); }
+        else if (stated.company && !matches.some(f => sourceMentions(f.source, stated.company!))) lock(OTHER_COMPANY);
         else if (matches.some(f => roundTo(matches[0]!.percent!.value, f.percent!.quantum) !== f.percent!.value)) review(finding, 'Matching proof documents contain conflicting percentages.');
         else if (!percent.ambiguous) {
           const proof = matches[0]!;

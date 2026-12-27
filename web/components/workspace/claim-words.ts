@@ -136,24 +136,42 @@ const HEADLINE = {
 export function claimWords(finding: Finding): ClaimWords {
   const reason = plainExplanation(finding)
   const gap = signedGapCents(finding.claimed_usd, finding.proof_usd)
+  const readAs = asRead(reason)
 
   if (gap !== null && finding.decision !== "NEEDS_REVIEW") {
     if (finding.decision === "NO") {
       return {
         lead: HEADLINE.NO,
-        what: `The document shows ${gap < 0 ? "less" : "more"} than they said, for the same period.`,
+        what: `The document shows ${gap < 0 ? "less" : "more"} than they said, for the same period.${readAs}`,
         next: "Ask management to explain the difference.",
       }
     }
     return {
       lead: HEADLINE.YES,
-      what: gap === 0 ? "The document shows the same amount." : "The difference is only rounding.",
+      what: (gap === 0 ? "The document shows the same amount." : "The difference is only rounding.") + readAs,
       next: NOTHING_TO_DO,
     }
   }
 
   const known = Object.entries(REASONS).find(([start]) => reason.startsWith(start))?.[1]
   if (known) return known
+
+  const narrower = /^The claim is about "(.+?)", which is not the same as the whole line/.exec(reason)?.[1]
+  if (narrower) {
+    return {
+      lead: "Not the same line",
+      what: `The claim is about “${narrower}”. The documents have no figure for exactly that.`,
+      next: "Ask for a document that gives this figure.",
+    }
+  }
+  const [, said, means] = /^The claim says "(.+?)", which can mean only part of (.+?), so/.exec(reason) ?? []
+  if (said) {
+    return {
+      lead: "The words may not match",
+      what: `The document gives a different figure for ${means}, but “${said}” can leave part of that out.`,
+      next: `Ask what “${said}” covers here.`,
+    }
+  }
 
   const unsigned = /^The register marks (.+) as unsigned/.exec(reason)?.[1]
   if (unsigned) {
@@ -166,4 +184,11 @@ export function claimWords(finding: Finding): ClaimWords {
   }
   // A reason written by the AI for this claim. It is shown as it is.
   return { lead: HEADLINE[finding.decision], what: reason, next: finding.next_action }
+}
+
+/** When the two sides use different words, the panel says how they were matched. */
+function asRead(reason: string): string {
+  if (reason.includes("a part of revenue cannot be larger than all of it")) return " It is only part of revenue, and a part cannot be larger than the whole."
+  const [, said, means] = / The claim says "(.+?)", which was read as (.+?)\.$/.exec(reason) ?? []
+  return said ? ` Diligo read “${said}” as ${means}.` : ""
 }

@@ -21,7 +21,7 @@ const JOBS: { job: string; who: string; why: string }[] = [
 
 const LIMITS = [
   ["Questions", "It can check quarterly revenue for a whole company, reported or managed. Other questions come later."],
-  ["Synonyms", "If the call says “top line” and the report says “revenue”, the claim goes to a person."],
+  ["Other wording", "It knows a few synonyms, such as “top line” for revenue. Wording it does not know goes to a person."],
   ["Scanned PDFs", "There is no text recognition yet, so a PDF needs real text in it."],
   ["Other currencies", "Only US dollar amounts are compared."],
 ]
@@ -106,7 +106,7 @@ export default function HomePage() {
         <p className={LEAD}>
           A false YES is the expensive mistake. A plain number lookup made {lookup.falseYes} of them on the same cases.{" "}
           {engine.sentToReview === cases - engine.correct
-            ? `All ${engine.sentToReview} of Diligo’s misses went to a person.`
+            ? `Diligo made none, and sent ${engine.sentToReview} to a person.`
             : `Of Diligo’s ${cases - engine.correct} misses, ${engine.sentToReview} went to a person.`}
         </p>
         <div className="mt-8">

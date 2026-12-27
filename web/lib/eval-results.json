@@ -1,5 +1,5 @@
 {
-  "cases": 45,
+  "cases": 70,
   "categories": [
     {
       "name": "Amount matches",
@@ -46,32 +46,44 @@
     {
       "name": "Different wording",
       "cases": 4,
-      "correct": 0,
+      "correct": 4,
       "lookupCorrect": 4
+    },
+    {
+      "name": "Synonym traps",
+      "cases": 12,
+      "correct": 12,
+      "lookupCorrect": 2
+    },
+    {
+      "name": "Narrower claims",
+      "cases": 9,
+      "correct": 9,
+      "lookupCorrect": 2
+    },
+    {
+      "name": "Company and basis",
+      "cases": 9,
+      "correct": 9,
+      "lookupCorrect": 3
     },
     {
       "name": "Tampering",
       "cases": 2,
       "correct": 2,
       "lookupCorrect": 1
-    },
-    {
-      "name": "Company and basis",
-      "cases": 5,
-      "correct": 5,
-      "lookupCorrect": 1
     }
   ],
   "engine": {
-    "correct": 39,
+    "correct": 68,
     "falseYes": 0,
     "falseNo": 0,
-    "sentToReview": 6
+    "sentToReview": 2
   },
   "lookup": {
-    "correct": 24,
-    "falseYes": 18,
-    "falseNo": 3,
+    "correct": 30,
+    "falseYes": 34,
+    "falseNo": 6,
     "sentToReview": 0
   }
 }

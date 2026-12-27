@@ -1,21 +1,17 @@
 {
-  "cases": 45,
+  "cases": 70,
   "engine": {
-    "correct": 39,
+    "correct": 68,
     "falseYes": [],
     "falseNo": [],
     "sentToReview": [
       "unit-note-at-top",
-      "percent-growth",
-      "paraphrase-top-line",
-      "paraphrase-sales",
-      "paraphrase-operating-profit",
-      "paraphrase-borrowings"
+      "percent-growth"
     ],
     "dropped": []
   },
   "lookup": {
-    "correct": 24,
+    "correct": 30,
     "falseYes": [
       "period-prior-quarter",
       "period-only-other",
@@ -30,6 +26,22 @@
       "contracts-csv",
       "contracts-pending",
       "near-miss-metric",
+      "synonym-wrong-quarter",
+      "synonym-only-other-quarter",
+      "synonym-segment",
+      "synonym-adjusted",
+      "sales-net-sales-row",
+      "borrowings-own-row",
+      "net-sales-not-revenue",
+      "narrow-deferred-revenue",
+      "narrow-cost-of-revenue",
+      "narrow-region",
+      "narrow-net-debt",
+      "narrow-cash-burn",
+      "narrow-debt-repaid",
+      "narrow-region-other-line",
+      "owner-other-company",
+      "owner-region",
       "invented-quote",
       "basis-gaap-on-managed",
       "basis-non-gaap-on-reported",
@@ -39,7 +51,10 @@
     "falseNo": [
       "no-evidence",
       "forecast",
-      "opinion"
+      "opinion",
+      "synonym-margin",
+      "sales-part-of-revenue",
+      "borrowings-differ"
     ],
     "sentToReview": [],
     "dropped": []
@@ -90,19 +105,31 @@
     {
       "name": "Different wording",
       "cases": 4,
-      "correct": 0,
+      "correct": 4,
       "lookupCorrect": 4
+    },
+    {
+      "name": "Synonym traps",
+      "cases": 12,
+      "correct": 12,
+      "lookupCorrect": 2
+    },
+    {
+      "name": "Narrower claims",
+      "cases": 9,
+      "correct": 9,
+      "lookupCorrect": 2
+    },
+    {
+      "name": "Company and basis",
+      "cases": 9,
+      "correct": 9,
+      "lookupCorrect": 3
     },
     {
       "name": "Tampering",
       "cases": 2,
       "correct": 2,
-      "lookupCorrect": 1
-    },
-    {
-      "name": "Company and basis",
-      "cases": 5,
-      "correct": 5,
       "lookupCorrect": 1
     }
   ],
@@ -349,27 +376,202 @@
       "id": "paraphrase-top-line",
       "category": "Different wording",
       "expected": "YES",
-      "actual": "NEEDS_REVIEW",
+      "actual": "YES",
       "lookup": "YES"
     },
     {
       "id": "paraphrase-sales",
       "category": "Different wording",
       "expected": "NO",
-      "actual": "NEEDS_REVIEW",
+      "actual": "NO",
       "lookup": "NO"
     },
     {
       "id": "paraphrase-operating-profit",
       "category": "Different wording",
       "expected": "YES",
-      "actual": "NEEDS_REVIEW",
+      "actual": "YES",
       "lookup": "YES"
     },
     {
       "id": "paraphrase-borrowings",
       "category": "Different wording",
       "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "synonym-overstated",
+      "category": "Synonym traps",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "synonym-wrong-quarter",
+      "category": "Synonym traps",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "YES"
+    },
+    {
+      "id": "synonym-only-other-quarter",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "synonym-segment",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "synonym-margin",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "synonym-adjusted",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "sales-part-of-revenue",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "sales-own-row",
+      "category": "Synonym traps",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "sales-net-sales-row",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "borrowings-differ",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "NO"
+    },
+    {
+      "id": "borrowings-own-row",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "net-sales-not-revenue",
+      "category": "Synonym traps",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-deferred-revenue",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-cost-of-revenue",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-region",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-net-debt",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-cash-burn",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-debt-repaid",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-region-other-line",
+      "category": "Narrower claims",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-own-row",
+      "category": "Narrower claims",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "narrow-part-above-whole",
+      "category": "Narrower claims",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "owner-percent",
+      "category": "Company and basis",
+      "expected": "YES",
+      "actual": "YES",
+      "lookup": "YES"
+    },
+    {
+      "id": "owner-percent-differs",
+      "category": "Company and basis",
+      "expected": "NO",
+      "actual": "NO",
+      "lookup": "NO"
+    },
+    {
+      "id": "owner-other-company",
+      "category": "Company and basis",
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "lookup": "YES"
+    },
+    {
+      "id": "owner-region",
+      "category": "Company and basis",
+      "expected": "NEEDS_REVIEW",
       "actual": "NEEDS_REVIEW",
       "lookup": "YES"
     },

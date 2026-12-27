@@ -52,6 +52,28 @@ export function metricKey(label: string): string {
   const key = words.join(' ');
   return SYNONYMS[key] ?? key;
 }
+// ---- Synonyms in claims ----------------------------------------------------------------------------------------------
+// What people say on a call for a line the documents name differently. A short, fixed list: no fuzzy matching, no model.
+// `differs` is what a different figure means. "always": the two words are the same line, so it is a contradiction.
+// "above": the word can mean part of the line ("sales" without service revenue), so only a larger figure contradicts it.
+// "never": the word can mean part of the line, and companies draw it differently, so any difference goes to a person.
+//
+// Left out because each can mean two things: "net sales" (retailers leave out membership and service revenue), "gross
+// sales" (before returns), "turnover" (also staff or assets), "bottom line" (net income, or an adjusted figure), "profit"
+// and "earnings" (gross, operating or net), "EBIT" (can include other income), "loans" and "liabilities" (not all of debt,
+// or more than debt), and "cash and cash equivalents" (more than cash).
+export interface Synonym { key: string; said: string; means: string; differs: 'always' | 'above' | 'never' }
+const CLAIM_SYNONYMS: Record<string, Synonym> = {
+  'top line': { key: 'revenue', said: 'top line', means: 'revenue', differs: 'always' },
+  'operating profit': { key: 'operating income', said: 'operating profit', means: 'operating income', differs: 'always' },
+  sale: { key: 'revenue', said: 'sales', means: 'revenue', differs: 'above' },
+  borrowing: { key: 'debt', said: 'borrowings', means: 'debt', differs: 'never' },
+};
+/** The line a claim's word stands for, or null. When the proof uses the word itself in any row, the proof decides what it means. */
+export function synonymFor(key: string, figures: Figure[]): Synonym | null {
+  const synonym = Object.hasOwn(CLAIM_SYNONYMS, key) ? CLAIM_SYNONYMS[key]! : null;
+  return synonym && !figures.some(figure => !figure.key.startsWith('cost of ') && ` ${figure.key} `.includes(` ${key} `)) ? synonym : null;
+}
 // Words that end a metric name when walking backwards from an amount: "we delivered net income of $14.4 billion".
 const BREAK = new Set(['we', 'our', 'i', 'they', 'it', 'was', 'were', 'is', 'are', 'be', 'been', 'has', 'have', 'had', 'with', 'and', 'in', 'for',
   'on', 'at', 'by', 'to', 'of', 'earned', 'reported', 'delivered', 'posted', 'generated', 'recorded', 'achieved', 'produced', 'saw', 'came',
@@ -78,6 +100,85 @@ export function amountContext(quote: string, amountIndex: number): AmountContext
   const rest = quote.slice(amountIndex).replace(new RegExp(`^(?:${AMOUNT_PATTERN}|[+-]?\\d+(?:\\.\\d+)?\\s*(?:%|percent\\b))`, 'i'), '');
   return { key: label ? metricKey(label) || null : null, change: CHANGE.test(before.slice(-60)) || CHANGE.test(rest.slice(0, 50)) };
 }
+// ---- Is the claim about the whole line? -----------------------------------------------------------------------------
+// "Deferred revenue", "cost of revenue", "cash burn" and "revenue from new customers" all contain the word, and none of them
+// is that line. A figure for the whole line must never settle them. Anything not known to be harmless counts as narrower.
+// Words that may sit in front of the name without changing what it is: "our total consolidated revenue".
+const PLAIN_MODIFIER = new Set([...STOPWORDS, 'gaap', 'non-gaap', 'consolidated', 'company', 'group', 'overall', 'combined', 'full', 'full-year', 'annual', 'first',
+  'second', 'third', 'fourth', 'latest', 'solid', 'strong', 'healthy', 'their', 'your', 'his', 'her', 'my', 'this', 'quarter', 'year', 'period']);
+// The name is followed by a balance or a verb that says how much it is. After the verb, the rest of the sentence is about the amount.
+const PLAIN_NOUN = new Set(['balance', 'balances', 'position', 'figure', 'number', 'total', 'on', 'hand', 'again', 'overall', 'firmwide', 'today', 'then', 'also', 'now', 'still', 'only',
+  'of', 'usd', 'us', 'which', 'that', 'has', 'have', 'had', 'just', 'really', 'actually', 'finally']);
+const STATES_LEVEL = new Set(['was', 'were', 'is', 'are', 'be', 'been', 'came', 'comes', 'reached', 'hit', 'totaled', 'totalled', 'stood', 'stands', 'ended', 'closed',
+  'finished', 'remained', 'remains', 'landed', 'topped', 'exceeded', 'crossed', 'passed', 'amounted', 'equaled', 'equalled', 'rose', 'fell', 'increased', 'decreased', 'grew', 'climbed', 'declined']);
+// "We repaid $31 million of debt": the amount moved. It is not what the line stands at.
+const MOVEMENT = /\b(?:repa(?:y|id|ying)|pa(?:y|id|ying)|raised?|raising|los[et]|losing|spen[dt]|spending|borrow(?:ed|ing)?|issu(?:e|ed|ing)|refinanc(?:e|ed|ing)|retir(?:e|ed|ing)|redeem(?:ed|ing)?|reduc(?:e|ed|ing)|add(?:ed|ing)?|cut(?:ting)?|burn(?:ed|t|ing)?|us(?:ed|ing)|return(?:ed|ing)?|invest(?:ed|ing)?|wrote|written|sav(?:e|ed|ing)|miss(?:ed|ing)?|defer(?:red|ring)?|refund(?:ed|ing)?|return(?:ed|ing)?|distribut(?:e|ed|ing)|collect(?:ed|ing)?|receiv(?:e|ed|ing)|transfer(?:red|ring)?|need(?:ed|s)?|target(?:ed|ing)?)\b/i;
+const TIME_WORD = /^(?:the|this|last|that|our|a|same|prior|previous|current|fiscal|calendar|full|first|second|third|fourth|half|quarter|quarters?-?end|quarterly|year|year-end|period|month|months|week|weeks|day|days|end|ended|ending|three|six|nine|twelve|january|february|march|april|may|june|july|august|september|october|november|december|\d+(?:st|nd|rd|th)?|q[1-4]|h[12]|fy\d*)$/i;
+const NARROWS = new Set(['of', 'on', 'from', 'to', 'in', 'for', 'by', 'against', 'without', 'excluding', 'before', 'after', 'per']);
+const LINE_NOUN = /^(?:line|profits?|income|revenues?|cash|debt|sales|margins?|fees|borrowings?|earnings|costs?|expenses?)$/i;
+const PART = /\b(?:unit|segment|division|region|subsidiary|affiliate)\b/i;
+const tokensOf = (text: string): string[] => text.replace(/['\u2019]s\b|(?<=s)['\u2019](?=\s)/g, '').match(/[A-Za-z0-9][A-Za-z0-9&'/-]*/g) ?? [];
+const clauseBreak = /[.;:()|,\u2014]/;
+
+/**
+ * Null when the words around the amount are about the whole line. Otherwise what they are about, as it is written
+ * ("cost of revenue"). `owner` holds the words of the report's own name, which narrow nothing.
+ */
+export function narrowerThan(line: RegExp, quote: string, amountIndex: number, owner: Set<string>): string | null {
+  const own = (word: string) => /^[A-Z]/.test(word) && owner.has(word.toLowerCase());
+  const before = periodsSplit(quote.slice(0, amountIndex));
+  const rest = periodsSplit(quote.slice(amountIndex).replace(new RegExp(`^(?:${AMOUNT_PATTERN})`, 'i'), ' '));
+  // The name nearest to the amount: before it ("revenue was $5"), or after it ("$5 of revenue").
+  const hits = [...before.matchAll(new RegExp(line.source, 'gi'))];
+  const hit = hits[hits.length - 1] ?? null;
+  const later = hit ? null : new RegExp(line.source, 'i').exec(rest);
+  if (!hit && !later) return null;
+  const name = (hit ?? later)![0];
+
+  // In front of the name.
+  const words = tokensOf((hit ? before.slice(0, hit.index) : rest.slice(0, later!.index)).split(clauseBreak).pop() ?? '');
+  for (let at = words.length - 1; at >= 0; at--) {
+    const word = words[at]!; const lower = word.toLowerCase();
+    if (NARROWS.has(lower)) {
+      // "$5 of revenue", "for revenue" and "resulting in revenue of" are the line itself. "Cost of revenue" is not.
+      if (at === 0 || /^(?:result(?:ed|ing|s)|brought|bringing|came|coming)$/i.test(words[at - 1]!)) break;
+      return [...words.slice(at - 1), name].join(' ');
+    }
+    if (lower === 'and' && LINE_NOUN.test(words[at - 1] ?? '')) return [...words.slice(at - 1), name].join(' ');
+    if (PLAIN_MODIFIER.has(lower) || own(word) || /^\d/.test(word)) continue;
+    if (BREAK.has(lower)) break;
+    return [...words.slice(at), name].join(' ');
+  }
+  if (!hit) {
+    const verb = MOVEMENT.exec(before.split(/[.;]\s/).pop() ?? '');
+    if (verb) return `${name} that was ${verb[0].toLowerCase()}`;
+  }
+
+  // Behind the name, up to the verb: "cash burn", "revenue from new customers", "revenue in Europe".
+  const tail = tokensOf((hit ? before.slice(hit.index + name.length) : rest.slice(later!.index + name.length)).split(clauseBreak)[0] ?? '');
+  for (let at = 0; at < tail.length; at++) {
+    const lower = tail[at]!.toLowerCase();
+    if (STATES_LEVEL.has(lower)) break;
+    if (PLAIN_NOUN.has(lower) || TIME_WORD.test(lower)) continue;
+    if (/^(?:in|at|for|to)$/.test(lower) && (at + 1 >= tail.length || TIME_WORD.test(tail[at + 1]!) || own(tail[at + 1]!))) continue;
+    return `${name} ${tail.slice(at, at + 3).join(' ')}`;
+  }
+  // "Beat by $5" and "missed by $5" give a difference.
+  if (hit && tail[tail.length - 1]?.toLowerCase() === 'by') return `${name} ${tail.join(' ')}`;
+
+  return onePart(name, `${before.split(/[.;]\s/).pop() ?? ''} ${rest.split(/[.;]\s/)[0] ?? ''}`, owner);
+}
+
+/** A place or one part of the business, anywhere in the sentence: "In Europe, net income was". Null when there is none. */
+export function onePart(name: string, sentence: string, owner: Set<string>): string | null {
+  const plain = periodsSplit(sentence);
+  const place = [...plain.matchAll(/\b(?:in|for|from|across|at)\s+(?:the\s+|our\s+)?([A-Za-z][A-Za-z&-]+)/gi)]
+    .find(match => /^[A-Z]/.test(match[1]!) && !TIME_WORD.test(match[1]!) && !BREAK.has(match[1]!.toLowerCase()) && !owner.has(match[1]!.toLowerCase()));
+  if (place) return `${name} ${place[0].charAt(0).toLowerCase()}${place[0].slice(1).trim()}`;
+  const part = PART.exec(plain);
+  return part ? `${name} of one ${part[0].toLowerCase()}` : null;
+}
+
 // Replace period spellings with a hard boundary so they never become part of a metric name.
 function periodsSplit(text: string): string { return stripPeriods(text, ' | '); }
 

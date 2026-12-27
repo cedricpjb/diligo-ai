@@ -70,12 +70,7 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
               type="button"
               aria-pressed={active === id}
               onClick={() => setFilter(id)}
-              className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-md border px-3.5 text-sm font-semibold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active === id
-                  ? "border-foreground/40 bg-white/[0.08] text-foreground"
-                  : "border-border text-muted-foreground hover:text-foreground"
-              )}
+              className="raised inline-flex h-9 items-center gap-2 px-3.5 text-sm font-semibold outline-none"
             >
               {label}
               <span className="num text-xs">{countFor(id)}</span>
@@ -85,7 +80,7 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
       )}
 
       {/* Wide screens (with the sidebar open, 1280px and up): a table. */}
-      <div className="hidden overflow-hidden border-t xl:block">
+      <div className="hidden overflow-hidden rounded-2xl border bg-card xl:block">
         <Table>
           <caption className="sr-only">
             Findings sorted by decision, then priority or Jev score. Select a row to open its evidence.
@@ -118,9 +113,9 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
                 <TableRow
                   key={finding.id}
                   onClick={() => onOpen(finding.id)}
-                  className="h-16 cursor-pointer has-focus-visible:bg-muted"
+                  className="group/row h-16 cursor-pointer has-focus-visible:bg-muted"
                 >
-                  <TableCell className="max-w-0 min-w-64 py-0 pl-5 whitespace-normal">
+                  <TableCell className="max-w-0 min-w-64 py-3 pl-5 whitespace-normal">
                     <button
                       type="button"
                       className="-m-2 flex w-[calc(100%+1rem)] items-start gap-2 rounded-lg p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -161,7 +156,7 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
                     <span className="inline-flex items-center justify-end gap-2">
                       {showJev && (jev ? <span className="num text-foreground">{jev}</span> : <Amount value={null} />)}
                       <ChevronRight
-                        className="size-4 text-muted-foreground"
+                        className="size-4 text-muted-foreground transition-[transform,color] duration-150 group-hover/row:translate-x-1 group-hover/row:text-brand"
                         aria-hidden
                       />
                     </span>
@@ -184,7 +179,7 @@ export function FindingsTable({ findings: all, reviews, showMocked, onOpen }: Fi
               <button
                 type="button"
                 onClick={() => onOpen(finding.id)}
-                className="flex w-full flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors duration-150 outline-none hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full flex-col gap-3 rounded-2xl border bg-card p-4 text-left transition-shadow duration-150 outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex flex-wrap items-center gap-2">
                   <DecisionBadge decision={finding.decision} />

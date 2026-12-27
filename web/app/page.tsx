@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 
 import evalResults from "@/lib/eval-results.json"
 import { DEMO } from "@/lib/demo"
@@ -72,10 +73,11 @@ export default function HomePage() {
               filing, and against what you asked.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/demo" className={buttonVariants({ className: "h-11 px-5" })}>
+              <Link href="/demo" className={buttonVariants({ className: "h-12 gap-2 px-6 text-base" })}>
                 Open the demo
+                <ArrowRight className="nudge" aria-hidden />
               </Link>
-              <Link href="/demo/kestrel" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
+              <Link href="/demo/kestrel" className={buttonVariants({ variant: "outline", className: "h-12 gap-2 px-6 text-base" })}>
                 See a full deal
               </Link>
             </div>
@@ -108,7 +110,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pt-24 sm:pt-32`}>
+      <section id="how" className={`${SECTION} pt-24 sm:pt-32`}>
         <h2 className={H2}>The AI reads. Code decides.</h2>
         <p className={LEAD}>
           Ask a chatbot to check a deal and it can invent a quote or slip a digit, and sound just as sure. So the AI here
@@ -135,7 +137,7 @@ export default function HomePage() {
         </table>
       </section>
 
-      <section className={`${SECTION} pt-24 sm:pt-32`}>
+      <section id="accuracy" className={`${SECTION} pt-24 sm:pt-32`}>
         <h2 className={H2}>
           {engine.falseYes === 0
             ? `${engine.correct} of ${cases} test cases right, and no claim wrongly backed`
@@ -155,7 +157,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`${SECTION} pt-24 pb-24 sm:pt-32`}>
+      <section id="limits" className={`${SECTION} pt-24 pb-24 sm:pt-32`}>
         <h2 className={H2}>What it cannot do yet</h2>
         <ul className="mt-6 flex max-w-2xl flex-col gap-3 leading-relaxed text-muted-foreground">
           {LIMITS.map((limit) => (

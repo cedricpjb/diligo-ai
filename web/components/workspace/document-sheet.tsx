@@ -62,7 +62,7 @@ export function DocumentSheet({
       <div className="flex min-h-10 flex-wrap items-end justify-between gap-x-4 gap-y-1 pb-2">
         <h2 className="text-sm font-semibold">{title}</h2>
         {sheets.length > 1 ? (
-          <div role="group" aria-label={`${title}: documents`} className="flex min-w-0 flex-wrap gap-x-4">
+          <div role="group" aria-label={`${title}: documents`} className="groove flex min-w-0 flex-wrap gap-0.5 p-0.5">
             {sheets.map((item) => (
               <button
                 key={item.name}
@@ -70,10 +70,10 @@ export function DocumentSheet({
                 aria-pressed={item === sheet}
                 onClick={() => onActivate(item.name)}
                 className={cn(
-                  "max-w-full truncate border-b-2 py-0.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "h-7 max-w-full truncate rounded-full px-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   item === sheet
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                    ? "raised raised-light"
+                    : "text-muted-foreground transition-colors hover:text-foreground"
                 )}
               >
                 {item.name}
@@ -90,7 +90,7 @@ export function DocumentSheet({
         tabIndex={0}
         role="region"
         aria-label={sheet ? `${title}: ${sheet.name}` : title}
-        className="sheet min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[2px] px-5 py-6 text-[15px] leading-[1.65] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-7"
+        className="sheet min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 text-[15px] leading-[1.65] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-7"
       >
         {!sheet || sheet.lines.length === 0 ? (
           <p className="text-sm text-ink-soft">No passage from the proof was used.</p>

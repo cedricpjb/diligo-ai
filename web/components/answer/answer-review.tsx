@@ -24,6 +24,7 @@ import type { Finding } from "@/lib/types"
 import { toCents } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Choice } from "@/components/ui/choice"
 import { DocumentSheet } from "@/components/workspace/document-sheet"
 import { Threads } from "@/components/workspace/threads"
 
@@ -147,17 +148,13 @@ function Experiments({
             variant="outline"
             aria-pressed={item.id === active}
             onClick={() => onTry(item.id)}
-            className={cn(
-              "h-10 px-3 lg:h-9",
-              item.id === active &&
-                "border-foreground bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:bg-foreground dark:hover:bg-foreground/90"
-            )}
+            className="h-10 px-4"
           >
             {item.label}
           </Button>
         ))}
         {onReset && (
-          <Button variant="ghost" onClick={onReset} className="h-10 px-3 lg:h-9">
+          <Button variant="ghost" onClick={onReset} className="h-10 px-4">
             Start over
           </Button>
         )}
@@ -171,7 +168,7 @@ function Experiments({
 
 function QuestionBar({ question, onChange }: { question: Question; onChange: (change: Partial<Question>) => void }) {
   return (
-    <section aria-label="The question" className="text-xl leading-[2.35] font-semibold tracking-tight text-pretty sm:text-2xl sm:leading-[1.9]">
+    <section aria-label="The question" className="text-xl leading-[2.7] font-semibold tracking-tight text-pretty sm:text-2xl sm:leading-[2.1]">
       What was JPMorgan Chase’s{" "}
       <Choice<Basis>
         label="Accounting basis"
@@ -190,34 +187,6 @@ function QuestionBar({ question, onChange }: { question: Question; onChange: (ch
         ?
       </span>
     </section>
-  )
-}
-
-/** A native select set inside the sentence, so changing the question reads as editing it. */
-function Choice<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: [T, string][]
-  onChange: (value: T) => void
-}) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(event) => onChange(event.target.value as T)}
-      className="h-10 cursor-pointer rounded-md border border-input bg-surface px-2 font-semibold text-foreground outline-none hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      {options.map(([option, name]) => (
-        <option key={option} value={option}>
-          {name}
-        </option>
-      ))}
-    </select>
   )
 }
 
@@ -317,7 +286,7 @@ function VerdictPanel(props: VerdictPanelProps) {
           </Button>
         )}
         {!canUndo && suggestion && previewing && (
-          <div className="flex flex-col gap-3 border-l-2 border-foreground/50 pl-4">
+          <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-[inset_0_0_0_1px_var(--border)]">
             <p className="text-sm leading-relaxed">
               <span className="block text-muted-foreground">The answer would become</span>
               <span className="text-base">{suggestion}</span>

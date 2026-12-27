@@ -50,47 +50,104 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-/* A near-black desk with white documents on it (docs/DESIGN.md). */
+/* Two finishes of one desk (docs/DESIGN.md). Light is the default. Dark is near black. */
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --surface: #18181b;
-  --surface-raised: #27272a;
-  --brand: #f97316;
+  --background: #f7f7f9;
+  --foreground: #0c0c0e;
+  --surface: #f1f1f4;
+  --surface-raised: #ffffff;
+  --panel: #fefeff;
+  /* The accent marks where you are: the selected claim, its evidence, and the row under the pointer. */
+  --brand: #ea580c;
 
-  /* Verdicts as text. #dc2626 is too dark to read on near-black (4.1:1), and #d97706 is too close to the accent. */
-  --status-yes: #22c55e;
-  --status-no: #f87171;
-  --status-review: #fbbf24;
+  /* Verdicts as text. */
+  --status-yes: #15803d;
+  --status-no: #b91c1c;
+  --status-review: #92400e;
   /* Verdicts as solid shapes: chart bars and underlines. */
   --fill-yes: #16a34a;
   --fill-no: #dc2626;
   --fill-review: #d97706;
 
-  --paper: #fafafa;
-  --paper-line: #e4e4e7;
+  --paper: #ffffff;
+  --paper-line: #e6e6ea;
   --ink: #18181b;
   --ink-soft: #52525b;
 
-  --card: var(--surface);
+  /* The raised finish: lit from above, resting on a soft shadow. Nothing is see-through. */
+  --raise-from: #ffffff;
+  --raise-to: #ebecf0;
+  --raise-rim: rgba(12, 12, 20, 0.12);
+  --raise-shine: #ffffff;
+  --solid-from: #3b3c43;
+  --solid-to: #17171a;
+  --solid-rim: rgba(12, 12, 20, 0.9);
+  --solid-shine: rgba(255, 255, 255, 0.28);
+  --solid-text: #ffffff;
+  --shade: 20, 20, 36;
+  --shade-near: 0.08;
+  --shade-far: 0.12;
+
+  --card: var(--surface-raised);
   --card-foreground: var(--foreground);
-  --popover: var(--surface);
+  --popover: var(--surface-raised);
   --popover-foreground: var(--foreground);
-  /* Buttons stay neutral: the accent belongs to the selected claim and its line. */
-  --primary: var(--foreground);
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(12, 12, 20, 0.05);
+  --secondary-foreground: var(--foreground);
+  --muted: rgba(12, 12, 20, 0.05);
+  --muted-foreground: #5a5a64;
+  --accent: rgba(12, 12, 20, 0.05);
+  --accent-foreground: var(--foreground);
+  /* Form and request errors. */
+  --destructive: #b91c1c;
+  --border: rgba(12, 12, 20, 0.1);
+  --input: rgba(12, 12, 20, 0.18);
+  --ring: var(--foreground);
+  --radius: 0.75rem;
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #18181b;
+  --surface-raised: #1f1f23;
+  --panel: #141417;
+  --brand: #f97316;
+
+  /* #dc2626 is too dark to read on near black (4.1:1), and #d97706 is too close to the accent. */
+  --status-yes: #22c55e;
+  --status-no: #f87171;
+  --status-review: #fbbf24;
+
+  --paper: #fafafa;
+  --paper-line: #e4e4e7;
+
+  --raise-from: #303036;
+  --raise-to: #1d1d21;
+  --raise-rim: rgba(255, 255, 255, 0.11);
+  --raise-shine: rgba(255, 255, 255, 0.16);
+  --solid-from: #ffffff;
+  --solid-to: #dcdde3;
+  --solid-rim: rgba(255, 255, 255, 0.5);
+  --solid-shine: #ffffff;
+  --solid-text: #09090b;
+  --shade: 0, 0, 0;
+  --shade-near: 0.4;
+  --shade-far: 0.5;
+
+  --primary: #fafafa;
   --primary-foreground: #09090b;
   --secondary: rgba(255, 255, 255, 0.06);
-  --secondary-foreground: var(--foreground);
-  --muted: rgba(255, 255, 255, 0.05);
+  --muted: rgba(255, 255, 255, 0.06);
   --muted-foreground: #a1a1aa;
   --accent: rgba(255, 255, 255, 0.06);
-  --accent-foreground: var(--foreground);
-  /* Form and request errors. Kept apart from the NO finding red. */
   --destructive: #ff8f8f;
   --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: var(--foreground);
-  --radius: 0.375rem;
+  --input: rgba(255, 255, 255, 0.18);
 
   color-scheme: dark;
 }
@@ -117,7 +174,7 @@
     @apply bg-background text-foreground;
   }
   ::selection {
-    background: rgba(255, 255, 255, 0.25);
+    background: color-mix(in srgb, var(--brand) 28%, transparent);
   }
 }
 
@@ -130,6 +187,124 @@
     letter-spacing: -0.02em;
   }
 
+  /* A control you can press. It lifts under the pointer and sinks when pressed. */
+  .raised {
+    border-radius: 999px;
+    color: var(--foreground);
+    background: linear-gradient(var(--raise-from), var(--raise-to));
+    box-shadow:
+      inset 0 1px 0 var(--raise-shine),
+      0 0 0 1px var(--raise-rim),
+      0 1px 2px rgba(var(--shade), var(--shade-near)),
+      0 5px 10px -4px rgba(var(--shade), var(--shade-far));
+    transition: box-shadow 180ms ease, transform 180ms ease, filter 180ms ease;
+  }
+  .raised:hover {
+    box-shadow:
+      inset 0 1px 0 var(--raise-shine),
+      0 0 0 1px var(--raise-rim),
+      0 2px 4px rgba(var(--shade), var(--shade-near)),
+      0 12px 20px -6px rgba(var(--shade), calc(var(--shade-far) * 1.7));
+  }
+  .raised:active,
+  .raised[data-popup-open] {
+    transform: translateY(1px);
+    transition-duration: 60ms;
+    box-shadow:
+      inset 0 1px 3px rgba(var(--shade), calc(var(--shade-far) * 1.2)),
+      0 0 0 1px var(--raise-rim);
+  }
+  /* The main action, and any control that is switched on. */
+  .raised-solid,
+  .raised[aria-pressed="true"]:not(.raised-light) {
+    color: var(--solid-text);
+    --raise-from: var(--solid-from);
+    --raise-to: var(--solid-to);
+    --raise-rim: var(--solid-rim);
+    --raise-shine: var(--solid-shine);
+  }
+  .raised:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* A groove that raised controls sit in. */
+  .groove {
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: inset 0 1px 2px rgba(var(--shade), var(--shade-near)), 0 0 0 1px var(--border);
+  }
+
+  /* A panel that floats over the page: the header, menus and lists. */
+  .floating {
+    background: var(--panel);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 2px 6px rgba(var(--shade), calc(var(--shade-near) * 0.7)),
+      0 24px 48px -12px rgba(var(--shade), calc(var(--shade-far) * 1.6));
+  }
+
+  /* A row in a panel. Its icon lights up and its arrow steps in when you point at it. */
+  .row {
+    border-radius: 14px;
+    outline: none;
+    transition: background-color 130ms ease;
+  }
+  .row:hover,
+  .row:focus-visible,
+  .row[data-highlighted] {
+    background: var(--surface);
+  }
+  .row:focus-visible {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  .icon-tile {
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+    transition: background-color 90ms ease, box-shadow 90ms ease;
+  }
+  .row:hover .icon-tile,
+  .row:focus-visible .icon-tile {
+    background: var(--surface-raised);
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 45%, transparent),
+      0 4px 10px -2px color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+  .row-arrow {
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 130ms ease, transform 180ms ease;
+  }
+  .row:hover .row-arrow,
+  .row:focus-visible .row-arrow {
+    opacity: 1;
+    transform: none;
+  }
+  .nudge {
+    transition: transform 180ms ease;
+  }
+  .raised:hover .nudge {
+    transform: translateX(3px);
+  }
+
+  /* Menus arrive in 200 ms with their rows one after another, and leave at once. */
+  .menu-popup {
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+  .menu-popup[data-starting-style] {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .menu-popup[data-ending-style] {
+    opacity: 0;
+    transition-duration: 70ms;
+  }
+  .arrive {
+    animation: arrive 220ms ease both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+
   .sheet {
     --status-yes: #15803d;
     --status-no: #b91c1c;
@@ -137,14 +312,21 @@
     --tint-yes: #dcfce7;
     --tint-no: #fee2e2;
     --tint-review: #fef3c7;
+    --surface: #f4f4f6;
+    --border: rgba(12, 12, 20, 0.1);
     --ring: var(--brand);
     color-scheme: light;
+    border-radius: 16px;
     background: var(--paper);
     color: var(--ink);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 3px rgba(var(--shade), calc(var(--shade-near) * 0.6)),
+      0 18px 36px -18px rgba(var(--shade), calc(var(--shade-far) * 1.4));
   }
 
   .mark {
-    border-radius: 2px;
+    border-radius: 4px;
     cursor: pointer;
     color: inherit;
     outline: none;
@@ -175,7 +357,7 @@
   /* Answer review. The figure that was checked is ringed in the thread's colour: it is evidence, not a verdict.
      The figure that was asked for is outlined in ink, with no thread to it. The same cell can be both. */
   .mark-review {
-    border-radius: 2px;
+    border-radius: 4px;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     box-shadow: 0 0 0 2px var(--brand);
@@ -185,7 +367,7 @@
   }
   .cell-checked,
   .cell-asked {
-    border-radius: 2px;
+    border-radius: 4px;
     background: var(--paper);
   }
   .cell-checked {
@@ -214,6 +396,13 @@
   animation: thread-in 200ms ease both;
 }
 
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @keyframes verdict-in {
   from {
     opacity: 0;
@@ -230,6 +419,7 @@
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
   }
 }

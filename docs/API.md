@@ -112,7 +112,7 @@ d. No matching evidence found: NEEDS_REVIEW, and Jev is not called.
 
 e. Jev never receives raw audio, PDFs or images. Only text.
 
-f. An amount or percentage claim that names a company gives NEEDS_REVIEW when no proof document holding a matching figure mentions that company, in its text or its file name. Names are matched by whole words, and a hyphenated file name such as `kestrel-report.txt` counts as one word.
+f. An amount or percentage claim that names a company gives NEEDS_REVIEW when no proof document holding a matching figure mentions that company, in its text or its file name. Names are matched by whole words. In a file name, hyphens, underscores and dots separate words, so `kestrel-report.txt` mentions Kestrel.
 
 g. A dollar claim that names an accounting basis (reported or managed) is compared only with figures labelled with that basis. If the matching figures do not state a basis, or state only the other one, the decision is NEEDS_REVIEW.
 

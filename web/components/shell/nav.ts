@@ -1,12 +1,12 @@
-import { FileSearch, ListChecks, type LucideIcon } from "lucide-react"
-
 export interface NavItem {
   title: string
   href: string
-  icon: LucideIcon
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { title: "New Investigation", href: "/new", icon: FileSearch },
-  { title: "Results", href: "/results", icon: ListChecks },
+  { title: "Demo deal", href: "/demo" },
+  { title: "Check your files", href: "/new" },
+  { title: "Your results", href: "/results" },
 ]
+
+export const REPO_URL = "https://github.com/cedricpjb/diligo-ai"

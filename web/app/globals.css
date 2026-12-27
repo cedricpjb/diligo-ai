@@ -1,23 +1,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/source-serif-4";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Sans is Diligo speaking. Serif is always text copied from a document (docs/DESIGN.md). */
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-document: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  --font-heading: var(--font-sans);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
-  --font-heading: var(--font-plex-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -35,7 +31,6 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* Diligo.ai tokens (docs/DESIGN.md) */
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-brand: var(--brand);
@@ -43,28 +38,34 @@
   --color-no: var(--status-no);
   --color-review: var(--status-review);
 
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-
-  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Dark theme only (docs/DESIGN.md). */
+/* A dark desk with white documents on it (docs/DESIGN.md). */
 :root {
   --background: #0b1220;
-  --foreground: #f5f3ee;
-  --surface: #111827;
-  --surface-raised: #162033;
+  --foreground: #eef2f7;
+  --surface: #121b2c;
+  --surface-raised: #1a2539;
   --brand: #f97316;
 
-  --status-yes: #22c55e;
-  --status-no: #ef4444;
-  --status-review: #f59e0b;
+  --status-yes: #4fc985;
+  --status-no: #ff7a6e;
+  --status-review: #f2bd4b;
+
+  --paper: #fbfcfe;
+  --paper-line: #dbe2eb;
+  --ink: #17202e;
+  --ink-soft: #566377;
 
   --card: var(--surface);
   --card-foreground: var(--foreground);
@@ -74,25 +75,16 @@
   --primary-foreground: #0b1220;
   --secondary: rgba(255, 255, 255, 0.06);
   --secondary-foreground: var(--foreground);
-  --muted: rgba(255, 255, 255, 0.04);
-  --muted-foreground: #9aa3b2;
+  --muted: rgba(255, 255, 255, 0.05);
+  --muted-foreground: #a3afc0;
   --accent: rgba(255, 255, 255, 0.06);
   --accent-foreground: var(--foreground);
   /* Form and request errors. Kept apart from the NO finding red. */
-  --destructive: #f87171;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.12);
+  --destructive: #ff8f8f;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.16);
   --ring: var(--brand);
-  --radius: 0.75rem;
-
-  --sidebar: rgba(17, 24, 39, 0.55);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: #0b1220;
-  --sidebar-accent: rgba(255, 255, 255, 0.06);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: var(--brand);
+  --radius: 0.5rem;
 
   color-scheme: dark;
 }
@@ -110,55 +102,78 @@
   button,
   a,
   input,
-  label {
+  label,
+  [role="button"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01" on;
   }
   ::selection {
     background: rgba(249, 115, 22, 0.35);
-    color: var(--foreground);
   }
 }
 
-@layer utilities {
-  /* Glass is used only on the sidebar (docs/DESIGN.md). */
-  .glass {
-    background-color: var(--sidebar);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
+/* A document on the desk. Verdict colours have darker steps here so they read on white. */
+@layer components {
+  .sheet {
+    --status-yes: #14713f;
+    --status-no: #bd2a1c;
+    --status-review: #855800;
+    --tint-yes: #e2f3e9;
+    --tint-no: #fde8e4;
+    --tint-review: #fbf0d2;
+    color-scheme: light;
+    background: var(--paper);
+    color: var(--ink);
   }
 
-  .shadow-card {
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
-      0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  .mark {
+    border-radius: 2px;
+    cursor: pointer;
+    color: inherit;
+    outline: none;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-color 140ms, box-shadow 140ms;
+  }
+  .mark[data-decision="YES"] {
+    background: var(--tint-yes);
+    box-shadow: inset 0 -2px 0 var(--status-yes);
+  }
+  .mark[data-decision="NO"] {
+    background: var(--tint-no);
+    box-shadow: inset 0 -2px 0 var(--status-no);
+  }
+  .mark[data-decision="NEEDS_REVIEW"] {
+    background: var(--tint-review);
+    box-shadow: inset 0 -2px 0 var(--status-review);
+  }
+  .mark:hover,
+  .mark:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 45%, transparent);
+  }
+  .mark[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--brand);
   }
 }
 
-/* Page transition: short and purposeful. */
-@keyframes page-in {
+@keyframes thread-in {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    stroke-dashoffset: 1;
   }
   to {
-    opacity: 1;
-    transform: none;
+    stroke-dashoffset: 0;
   }
 }
 
-.page-in {
-  animation: page-in 260ms var(--ease-out-soft) both;
+.thread-in {
+  stroke-dasharray: 1;
+  animation: thread-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-in {
-    animation: none;
-  }
   *,
   *::before,
   *::after {

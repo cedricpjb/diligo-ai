@@ -4,50 +4,54 @@
 
 - Name: **Diligo.ai**
 - Tagline: **Every claim. Verified by evidence.**
+- Mark: two documents and the thread that ties a claim to its proof.
 
-## Theme
+## The idea
 
-Dark theme only for now.
+The documents are the interface. What was said is on the left, what the documents show is on the right, and an orange
+thread joins the exact words on each side through the gap between them. Everything else stays quiet.
 
-| Token        | Value                        | Use                                                   |
-| ------------ | ---------------------------- | ----------------------------------------------------- |
-| `background` | `#0B1220` (deep navy)        | Page background                                       |
-| `surface`    | `#111827` (charcoal)         | Cards, panels                                         |
-| `border`     | `rgba(255, 255, 255, 0.08)`  | Borders and dividers                                  |
-| `text`       | `#F5F3EE` (warm white)       | Body text and headings                                |
-| `muted`      | `#9AA3B2`                    | Secondary text, labels, captions                      |
-| `accent`     | `#F97316` (orange)           | Primary button, focus rings, active nav. Use sparingly. |
+A dark desk with white documents on it. Anything white is a document, or a place to put one.
+
+## Color
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `background` | `#0B1220` (deep navy) | The desk |
+| `surface` | `#121B2C` | Panels on the desk, used rarely |
+| `foreground` | `#EEF2F7` | Text on the desk |
+| `muted-foreground` | `#A3AFC0` | Secondary text on the desk |
+| `paper` | `#FBFCFE` | Documents and drop areas |
+| `ink` | `#17202E` | Text on paper |
+| `ink-soft` | `#566377` | Speaker names and notes on paper |
+| `brand` | `#F97316` (orange) | The thread, the selected passage, the main button, focus rings. Nothing else. |
 
 ## Status colors
 
-Status colors appear only on findings.
+Status colors appear only on findings and on the accuracy chart. Each has a darker step for paper.
 
-| Decision       | Label shown    | Color               |
-| -------------- | -------------- | ------------------- |
-| `YES`          | YES            | `#22C55E` (green)   |
-| `NO`           | NO             | `#EF4444` (red)     |
-| `NEEDS_REVIEW` | NEEDS REVIEW   | `#F59E0B` (amber)   |
+| Decision | Label shown | On the desk | On paper |
+| --- | --- | --- | --- |
+| `YES` | YES | `#4FC985` | `#14713F` |
+| `NO` | NO | `#FF7A6E` | `#BD2A1C` |
+| `NEEDS_REVIEW` | NEEDS REVIEW | `#F2BD4B` | `#855800` |
 
-Always show the text label next to the color. Never use color alone.
+Always give the answer in words too. Never use color alone.
 
-## Surfaces
+## Type
 
-- Rounded cards with thin borders and subtle shadows.
-- Glass effect only on the sidebar.
+- **Instrument Sans** is Diligo speaking: headings, labels, explanations.
+- **Source Serif 4** is only ever text copied from a document. If it is serif, someone else wrote it.
+- Tabular numbers for money.
+- Both fonts are bundled, so nothing is fetched from another site.
 
 ## Motion
 
-- Smooth hover and page transitions.
-- Keep them short and purposeful.
-
-## Layout and type
-
-- Generous spacing.
-- Readable type.
-- Tabular numbers for money.
+- The thread draws itself once when a claim is selected. That is the one animated moment.
+- Nothing moves on page load or on scroll. Reduced motion is respected.
 
 ## Avoid
 
-- Generic admin templates.
-- Heavy gradients.
-- Decoration that does not help the analyst.
+- Boxes around things that are not documents.
+- A row of identical stat cards.
+- Gradients, glass and decoration that does not help the analyst.

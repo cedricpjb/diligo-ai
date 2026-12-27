@@ -1,0 +1,1979 @@
+{
+  "filing": {
+    "name": "jpmorgan-4q24-excerpt.txt",
+    "text": "JPMorgan Chase & Co. Q4 2024\nEarnings release, firmwide results\n($ millions, except per share data)\n\t4Q24\t3Q24\nNet revenue - reported\t$ 42,768\t$ 42,654\nNet revenue - managed\t43,738\t43,315\nNoninterest expense\t22,762\t22,565\nProvision for credit losses\t2,631\t3,111\nNet income\t$ 14,005\t$ 12,898\nEarnings per share - diluted\t$ 4.81\t$ 4.37\n",
+    "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000040/a4q24erfexhibit991narrative.htm"
+  },
+  "answers": {
+    "managed-q4": {
+      "text": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q4",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s managed net revenue in Q4 2024 was $43.738 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "YES",
+            "label": "supported",
+            "jev_probability": null,
+            "explanation": "The proof amount matches the claim at its stated precision.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - managed\t43,738\t43,315",
+              "url": null
+            },
+            "claimed_usd": "43738000000.00",
+            "proof_usd": "43738000000.00",
+            "gap_usd": "0.00",
+            "gap_pct": "0.00",
+            "priority": "low",
+            "next_action": "No action needed for this amount.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42768000000.00",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42654000000.00",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "pass",
+          "reasons": [],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "answered",
+              "answered_by": [
+                "f-revenue"
+              ],
+              "closest_finding": null,
+              "suggestion": null
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "matches",
+                  "issues": []
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43315000000.00",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    },
+    "reported-q4": {
+      "text": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q4",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "YES",
+            "label": "supported",
+            "jev_probability": null,
+            "explanation": "The proof amount matches the claim at its stated precision.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - reported\t$ 42,768\t$ 42,654",
+              "url": null
+            },
+            "claimed_usd": "42768000000.00",
+            "proof_usd": "42768000000.00",
+            "gap_usd": "0.00",
+            "gap_pct": "0.00",
+            "priority": "low",
+            "next_action": "No action needed for this amount.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "pass",
+          "reasons": [],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "answered",
+              "answered_by": [
+                "f-revenue"
+              ],
+              "closest_finding": null,
+              "suggestion": null
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "matches",
+                  "issues": []
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42654000000.00",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43738000000.00",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43315000000.00",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    },
+    "managed-q3": {
+      "text": "JPMorgan Chase’s managed net revenue in Q3 2024 was $43.315 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q3",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s managed net revenue in Q3 2024 was $43.315 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s managed net revenue in Q3 2024 was $43.315 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "YES",
+            "label": "supported",
+            "jev_probability": null,
+            "explanation": "The proof amount matches the claim at its stated precision.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - managed\t43,738\t43,315",
+              "url": null
+            },
+            "claimed_usd": "43315000000.00",
+            "proof_usd": "43315000000.00",
+            "gap_usd": "0.00",
+            "gap_pct": "0.00",
+            "priority": "low",
+            "next_action": "No action needed for this amount.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42768000000.00",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42654000000.00",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43738000000.00",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "pass",
+          "reasons": [],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "answered",
+              "answered_by": [
+                "f-revenue"
+              ],
+              "closest_finding": null,
+              "suggestion": null
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "matches",
+                  "issues": []
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    },
+    "reported-q3": {
+      "text": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q3",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "YES",
+            "label": "supported",
+            "jev_probability": null,
+            "explanation": "The proof amount matches the claim at its stated precision.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - reported\t$ 42,768\t$ 42,654",
+              "url": null
+            },
+            "claimed_usd": "42654000000.00",
+            "proof_usd": "42654000000.00",
+            "gap_usd": "0.00",
+            "gap_pct": "0.00",
+            "priority": "low",
+            "next_action": "No action needed for this amount.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42768000000.00",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "pass",
+          "reasons": [],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "answered",
+              "answered_by": [
+                "f-revenue"
+              ],
+              "closest_finding": null,
+              "suggestion": null
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "matches",
+                  "issues": []
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43738000000.00",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43315000000.00",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q3",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    },
+    "relabelled": {
+      "text": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.738 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q4",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.738 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $43.738 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "NO",
+            "label": "discrepancy",
+            "jev_probability": null,
+            "explanation": "The proof amount differs from the claim after normalizing units and periods.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - reported\t$ 42,768\t$ 42,654",
+              "url": null
+            },
+            "claimed_usd": "43738000000.00",
+            "proof_usd": "42768000000.00",
+            "gap_usd": "970000000.00",
+            "gap_pct": "2.22",
+            "priority": "high",
+            "next_action": "Reconcile the reported amount with the proof document.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "CLAIM_CONTRADICTED"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "contradicted",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42768000000.00",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "matches",
+                  "issues": []
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "CLAIM_CONTRADICTED",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42654000000.00",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "CLAIM_CONTRADICTED",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43738000000.00",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "CLAIM_CONTRADICTED",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43315000000.00",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    },
+    "unlabelled": {
+      "text": "JPMorgan Chase’s net revenue in Q4 2024 was $43.738 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q4",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s net revenue in Q4 2024 was $43.738 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s net revenue in Q4 2024 was $43.738 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "YES",
+            "label": "supported",
+            "jev_probability": null,
+            "explanation": "The proof amount matches the claim at its stated precision.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - managed\t43,738\t43,315",
+              "url": null
+            },
+            "claimed_usd": "43738000000.00",
+            "proof_usd": "43738000000.00",
+            "gap_usd": "0.00",
+            "gap_pct": "0.00",
+            "priority": "low",
+            "next_action": "No action needed for this amount.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "review",
+          "reasons": [
+            "BASIS_UNSTATED",
+            "REQUIRED_FACT_UNCLEAR"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "unclear",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42768000000.00",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": null,
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "unclear",
+                  "issues": [
+                    "BASIS_UNSTATED"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_UNSTATED",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42654000000.00",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": null,
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_UNSTATED"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "review",
+          "reasons": [
+            "BASIS_UNSTATED",
+            "REQUIRED_FACT_UNCLEAR"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "unclear",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43738000000.00",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": null,
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "unclear",
+                  "issues": [
+                    "BASIS_UNSTATED"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "revise",
+          "reasons": [
+            "BASIS_UNSTATED",
+            "PERIOD_MISMATCH",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43315000000.00",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": null,
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "managed"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_UNSTATED"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 1,
+            "dropped": 0,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    },
+    "invented": {
+      "text": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.\nSource: JPMorgan Chase earnings release, firmwide results.",
+      "invented": [
+        "JPMorgan Chase’s reported net revenue in Q3 2024 was $42.654 billion."
+      ],
+      "response": {
+        "company": "Unknown company",
+        "period": "2024-Q4",
+        "findings": [
+          {
+            "id": "f-revenue",
+            "claim": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+            "claim_source": {
+              "name": "ai-answer.txt",
+              "quote": "JPMorgan Chase’s reported net revenue in Q4 2024 was $42.768 billion.",
+              "timestamp_start": null,
+              "timestamp_end": null,
+              "speaker": null
+            },
+            "decision": "YES",
+            "label": "supported",
+            "jev_probability": null,
+            "explanation": "The proof amount matches the claim at its stated precision.",
+            "proof_source": {
+              "name": "jpmorgan-4q24-excerpt.txt",
+              "quote": "Net revenue - reported\t$ 42,768\t$ 42,654",
+              "url": null
+            },
+            "claimed_usd": "42768000000.00",
+            "proof_usd": "42768000000.00",
+            "gap_usd": "0.00",
+            "gap_pct": "0.00",
+            "priority": "low",
+            "next_action": "No action needed for this amount.",
+            "mocked": true
+          }
+        ],
+        "sources": [
+          {
+            "name": "ai-answer.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          },
+          {
+            "name": "jpmorgan-4q24-excerpt.txt",
+            "type": "upload",
+            "date": null,
+            "url": null
+          }
+        ],
+        "transcript": null
+      },
+      "reviews": {
+        "reported-q4": {
+          "version": 1,
+          "action": "review",
+          "reasons": [
+            "QUOTE_DROPPED"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "answered",
+              "answered_by": [
+                "f-revenue"
+              ],
+              "closest_finding": null,
+              "suggestion": null
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "matches",
+                  "issues": []
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 2,
+            "dropped": 1,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "reported-q3": {
+          "version": 1,
+          "action": "review",
+          "reasons": [
+            "PERIOD_MISMATCH",
+            "QUOTE_DROPPED",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "42654000000.00",
+                "period": "2024-Q3",
+                "basis": "reported",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - reported\t$ 42,768\t$ 42,654"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 2,
+            "dropped": 1,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q4": {
+          "version": 1,
+          "action": "review",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "QUOTE_DROPPED",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43738000000.00",
+                "period": "2024-Q4",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 2,
+            "dropped": 1,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        },
+        "managed-q3": {
+          "version": 1,
+          "action": "review",
+          "reasons": [
+            "BASIS_MISMATCH",
+            "PERIOD_MISMATCH",
+            "QUOTE_DROPPED",
+            "REQUIRED_FACT_MISSING"
+          ],
+          "facts": [
+            {
+              "id": "q1",
+              "status": "missing",
+              "answered_by": [],
+              "closest_finding": "f-revenue",
+              "suggestion": {
+                "amount_usd": "43315000000.00",
+                "period": "2024-Q3",
+                "basis": "managed",
+                "source": {
+                  "name": "jpmorgan-4q24-excerpt.txt",
+                  "quote": "Net revenue - managed\t43,738\t43,315"
+                }
+              }
+            }
+          ],
+          "claims": [
+            {
+              "finding_id": "f-revenue",
+              "stated": {
+                "issuer": "JPMorgan Chase",
+                "metric": "revenue",
+                "period": "2024-Q4",
+                "basis": "reported",
+                "segment": null
+              },
+              "evidence": {
+                "period": "2024-Q4",
+                "basis": "reported"
+              },
+              "fits": [
+                {
+                  "fact_id": "q1",
+                  "fit": "different",
+                  "issues": [
+                    "PERIOD_MISMATCH",
+                    "BASIS_MISMATCH"
+                  ]
+                }
+              ]
+            }
+          ],
+          "extraction": {
+            "mode": "claude",
+            "returned": 2,
+            "dropped": 1,
+            "failed_chunks": 0,
+            "unreadable": 0,
+            "unchecked_amounts": 0
+          }
+        }
+      }
+    }
+  }
+}

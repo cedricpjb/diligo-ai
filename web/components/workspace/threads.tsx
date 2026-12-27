@@ -90,7 +90,7 @@ function connect(
   const edge = side === "right" ? paper.right : paper.left
   const from = hidden ? edge : side === "right" ? rect.right - 1 : rect.left - 2
   const to = side === "right" ? anchor.left - 8 : anchor.right + 8
-  const toY = Math.min(Math.max(anchor.top + anchor.height / 2, paper.top + 6), paper.bottom - 6)
+  const toY = Math.min(Math.max(anchor.top + anchor.height / 2, origin.top + 6), origin.bottom - 6)
   const bend = (to - edge) * 0.55
   const x = (value: number) => (value - origin.left).toFixed(1)
   const yy = (value: number) => (value - origin.top).toFixed(1)

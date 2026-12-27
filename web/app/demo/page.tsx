@@ -1,27 +1,37 @@
 import type { Metadata } from "next"
 
-import { DEMO } from "@/lib/demo"
-import { Deal } from "@/components/workspace/deal"
+import { FILING } from "@/lib/answer"
+import { AnswerReview } from "@/components/answer/answer-review"
 
 export const metadata: Metadata = {
-  title: "Demo deal",
-  description: "A fictional management call, checked claim by claim against the company's finance report and contracts.",
+  title: "Demo",
+  description: "An AI answer that quotes a real number from JPMorgan Chase's filing, and still gets the question wrong.",
 }
 
 export default function DemoPage() {
   return (
-    <Deal
-      name={DEMO.dealName}
-      response={DEMO.response}
-      documents={DEMO.documents}
-      mocksExplained
-      notes={[
-        <span key="dropped">
-          <strong className="font-semibold text-foreground">Caught before it got here:</strong> the claim list also
-          contained “{DEMO.extraction.droppedQuotes[0]}”. Nobody says that on the call, so the engine threw it out.
-        </span>,
-        "The company is fictional and the list of claims is scripted, so this page needs no AI keys. Every answer comes from the real engine.",
-      ]}
-    />
+    <div className="mx-auto flex w-full max-w-[1520px] flex-1 flex-col gap-8 px-4 pt-6 pb-8 sm:px-6">
+      <h1 className="sr-only">Check an AI answer against the filing and the question</h1>
+      <AnswerReview />
+      <SourceNote />
+    </div>
+  )
+}
+
+function SourceNote() {
+  return (
+    <p className="max-w-xl text-[13px] leading-relaxed text-pretty text-muted-foreground">
+      The figures are real, from{" "}
+      <a
+        href={FILING.source}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        JPMorgan Chase’s Q4 2024 earnings release
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      . The AI answers are made up for this demo, and the bank made no error. Every result was computed by the real engine.
+    </p>
   )
 }

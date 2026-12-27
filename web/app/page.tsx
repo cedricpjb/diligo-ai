@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import evalResults from "@/lib/eval-results.json"
 import { DEMO } from "@/lib/demo"
+import { AnswerReview } from "@/components/answer/answer-review"
 import { Accuracy } from "@/components/home/accuracy"
 import { REPO_URL } from "@/components/shell/nav"
 import { buttonVariants } from "@/components/ui/button"
@@ -46,6 +47,7 @@ const JOBS: { job: string; who: string; why: string }[] = [
 ]
 
 const LIMITS = [
+  "Questions: it can check quarterly revenue for a whole company, reported or managed. Other questions come later.",
   "Synonyms: if the call says “top line” and the report says “revenue”, the claim goes to a person.",
   "Scanned PDFs: there is no text recognition yet, so a PDF needs real text in it.",
   "Other currencies: only US dollar amounts are compared.",
@@ -61,30 +63,46 @@ export default function HomePage() {
     <>
       <section className="mx-auto w-full max-w-[1520px] px-4 pt-12 sm:px-6 sm:pt-16">
         <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <h1 className="text-[2.1rem] leading-[1.08] font-extrabold tracking-[-0.025em] text-balance sm:text-5xl xl:text-[3.6rem]">
-            Management said $48.2&nbsp;million. The report says $44.7&nbsp;million.
+          <h1 className="text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance sm:text-6xl xl:text-7xl">
+            Right number, wrong question.
           </h1>
           <div>
             <p className="max-w-md text-lg leading-relaxed text-pretty text-muted-foreground">
-              Diligo reads the call, finds every claim, and ties each one to the line in the documents that backs it up or
-              breaks it.
+              An AI can quote a real figure from a filing and still mislead you. Diligo checks the answer twice: against the
+              filing, and against what you asked.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/demo" className={buttonVariants({ className: "h-11 px-5" })}>
-                Open the demo deal
+                Open the demo
               </Link>
-              <Link href="/new" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
-                Check your files
+              <Link href="/demo/kestrel" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
+                See a full deal
               </Link>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 border-t pt-6">
+        <div className="mt-10 border-t pt-7">
+          <AnswerReview />
+          <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-pretty text-muted-foreground">
+            Real figures from JPMorgan Chase’s Q4 2024 earnings release. The AI answers are made up, and the bank made no
+            error.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-[1520px] px-4 pt-24 sm:px-6 sm:pt-32">
+        <h2 className="max-w-4xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+          Management said $48.2&nbsp;million. The report says $44.7&nbsp;million.
+        </h2>
+        <p className={LEAD}>
+          It checks whole calls too. Every claim is marked where it was said, and tied to the line that backs it up or breaks
+          it.
+        </p>
+        <div className="mt-10">
           <Workspace response={DEMO.response} documents={DEMO.documents} mocksExplained className="lg:h-[37rem]" />
-          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-            Try it: select any marked passage
-            <span className="pointer-coarse:hidden">, or press the left and right arrow keys</span>.{" "}
+          <p className="mt-5 max-w-xl text-[13px] leading-relaxed text-pretty text-muted-foreground">
+            Select any marked passage<span className="pointer-coarse:hidden">, or press the left and right arrow keys</span>.{" "}
             {DEMO.dealName} is a fictional company. The answers come from the real engine.
           </p>
         </div>

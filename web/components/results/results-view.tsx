@@ -47,14 +47,14 @@ function EmptyResults() {
       <h1 className="text-3xl leading-tight font-bold tracking-tight">No results in this tab yet</h1>
       <p className="mt-3 leading-relaxed text-muted-foreground">
         Results appear here after you check your own files, and stay until you close the tab. To see how a finished
-        check looks, open the demo deal.
+        check looks, open the full deal.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Link href="/new" className={buttonVariants({ className: "h-11 px-5" })}>
           Check your files
         </Link>
-        <Link href="/demo" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
-          Open the demo deal
+        <Link href="/demo/kestrel" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
+          Open the full deal
         </Link>
       </div>
     </div>

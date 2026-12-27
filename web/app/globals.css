@@ -157,6 +157,33 @@
   .mark[aria-pressed="true"] {
     box-shadow: 0 0 0 2px var(--brand);
   }
+
+  /* Answer review. The figure that was checked is ringed in the thread's colour: it is evidence, not a verdict.
+     The figure that was asked for is outlined in ink, with no thread to it. The same cell can be both. */
+  .mark-review {
+    border-radius: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    box-shadow: 0 0 0 2px var(--brand);
+  }
+  .mark-review-row {
+    background: #eef1f6;
+  }
+  .cell-checked,
+  .cell-asked {
+    border-radius: 2px;
+    background: var(--paper);
+  }
+  .cell-checked {
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--brand);
+  }
+  .cell-asked {
+    outline: 2px dashed var(--ink);
+    outline-offset: 3px;
+  }
+  .cell-checked.cell-asked {
+    outline-offset: 6px;
+  }
 }
 
 @keyframes thread-in {
